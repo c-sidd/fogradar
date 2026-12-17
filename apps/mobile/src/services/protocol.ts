@@ -10,6 +10,16 @@ export const credentialsSchema = z.object({
   expires_at: finite,
   websocket_path: z.literal('/ws/v1/vehicles'),
 });
+const hazardSchema = z.object({
+  kind: z.enum(['stationary_vehicle', 'sudden_braking', 'potential_collision']),
+  severity: z.enum(['caution', 'potential_hazard']),
+  distance_m: nonnegative,
+  closing_speed_mps: finite.nullish(),
+  estimated_ttc_s: nonnegative.nullish(),
+  time_to_closest_approach_s: nonnegative.nullish(),
+  closest_approach_m: nonnegative.nullish(),
+  deceleration_mps2: nonnegative.nullish(),
+});
 export const snapshotSchema = z
   .object({
     type: z.literal('vehicles.snapshot'),
@@ -37,7 +47,13 @@ export const snapshotSchema = z
           age_ms: nonnegative,
           stale: z.boolean(),
           uncertain: z.boolean(),
-          risk_level: z.enum(['unknown', 'unassessed']),
+          risk_level: z.enum([
+            'unknown',
+            'unassessed',
+            'caution',
+            'potential_hazard',
+          ]),
+          hazards: z.array(hazardSchema).max(3).default([]),
         }),
       )
       .max(1000),

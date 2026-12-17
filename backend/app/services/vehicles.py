@@ -4,6 +4,7 @@ from app.models.events import Telemetry
 from app.models.session import SessionRecord
 from app.repositories.redis import RedisRepository
 from app.services.geospatial import distance_and_bearing
+from app.services.risk_engine import RiskEngine
 
 
 def observation_age(data: dict, now: float) -> float:
@@ -14,6 +15,7 @@ class VehicleService:
     def __init__(self, repository: RedisRepository):
         self.repository = repository
         self.settings = repository.settings
+        self.risk = RiskEngine(self.settings)
 
     async def update(
         self, session: SessionRecord, telemetry: Telemetry, previous: dict | None
@@ -36,6 +38,14 @@ class VehicleService:
             margin = previous["position"]["accuracy_m"] + telemetry.position.accuracy_m
             if distance > self.settings.max_speed_mps * dt + margin:
                 raise ValueError("implausible_movement")
+        frame = {key: data[key] for key in ("position", "motion", "observed_at", "received_at")}
+        history = previous.get("history", []) if previous else []
+        data["history"] = [
+            item
+            for item in history
+            if observed - item["observed_at"] <= self.settings.history_window_s
+        ]
+        data["history"] = (data["history"] + [frame])[-self.settings.history_size :]
         await self.repository.save_vehicle(session, data, now)
         return data
 
@@ -70,6 +80,16 @@ class VehicleService:
             stale = age >= self.settings.stale_after_s
             uncertain = other["position"]["accuracy_m"] > self.settings.max_accuracy_m
             heading = own["motion"]["heading_deg"]
+            hazards = self.risk.evaluate(own, other, now)
+            risk_level = (
+                "potential_hazard"
+                if any(h.severity == "potential_hazard" for h in hazards)
+                else "caution"
+                if hazards
+                else "unknown"
+                if stale or uncertain
+                else "unassessed"
+            )
             snapshot["vehicles"].append(
                 {
                     "id": sid,
@@ -85,7 +105,8 @@ class VehicleService:
                     "age_ms": round(age * 1000),
                     "stale": stale,
                     "uncertain": uncertain,
-                    "risk_level": "unknown" if stale or uncertain else "unassessed",
+                    "risk_level": risk_level,
+                    "hazards": [h.model_dump(mode="json") for h in hazards],
                 }
             )
         snapshot["connected_vehicle_count"] = len(snapshot["vehicles"])

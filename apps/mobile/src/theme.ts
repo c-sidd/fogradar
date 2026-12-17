@@ -8,6 +8,7 @@ export const colors = {
   cyan: '#5CE1EF',
   green: '#69E5B1',
   amber: '#FFCF75',
+  danger: '#FF9295',
   grey: '#9CA9B5',
 };
 export const ui = StyleSheet.create({

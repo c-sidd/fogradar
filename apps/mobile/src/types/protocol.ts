@@ -21,6 +21,16 @@ export interface Fix {
   speed: number | null;
   heading: number | null;
 }
+export interface Hazard {
+  kind: 'stationary_vehicle' | 'sudden_braking' | 'potential_collision';
+  severity: 'caution' | 'potential_hazard';
+  distance_m: number;
+  closing_speed_mps?: number | null;
+  estimated_ttc_s?: number | null;
+  time_to_closest_approach_s?: number | null;
+  closest_approach_m?: number | null;
+  deceleration_mps2?: number | null;
+}
 export interface Peer {
   id: string;
   distance_m: number;
@@ -33,7 +43,8 @@ export interface Peer {
   age_ms: number;
   stale: boolean;
   uncertain: boolean;
-  risk_level: 'unknown' | 'unassessed';
+  risk_level: 'unknown' | 'unassessed' | 'caution' | 'potential_hazard';
+  hazards: Hazard[];
 }
 export interface Snapshot {
   type: 'vehicles.snapshot';

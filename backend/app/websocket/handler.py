@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from redis.exceptions import RedisError
 
 from app.models.events import ClientEvent, ConfigUpdate, End, Ping, SessionStart, Telemetry
+from app.services.alerts import AlertService
 
 router = APIRouter()
 
@@ -37,6 +38,7 @@ async def vehicle_socket(ws: WebSocket):
     sender = None
     send_lock = asyncio.Lock()
     own = None
+    alerts = AlertService(settings.alert_cooldown_s)
 
     async def send(data: dict):
         async with send_lock:
@@ -50,7 +52,10 @@ async def vehicle_socket(ws: WebSocket):
             ):
                 await ws.close(code=1008, reason="Session expired or ended")
                 return
-            await send(await state.vehicles.snapshot(session, own))
+            snapshot = await state.vehicles.snapshot(session, own)
+            await send(snapshot)
+            for alert in alerts.events(snapshot, time.time()):
+                await send(alert)
             await asyncio.sleep(settings.snapshot_interval_s)
 
     try:

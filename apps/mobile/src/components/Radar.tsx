@@ -67,6 +67,7 @@ export function Radar({
               index={index + 1}
               uncertain={uncertain}
               heading={peer.heading_deg}
+              risk={peer.risk_level}
             />
           );
         })}
@@ -92,14 +93,22 @@ function ViewMarker({
   index,
   uncertain,
   heading,
+  risk,
 }: {
   x: number;
   y: number;
   index: number;
   uncertain: boolean;
   heading: number | null;
+  risk: string;
 }) {
-  const color = uncertain ? colors.grey : colors.green;
+  const color = uncertain
+    ? colors.grey
+    : risk === 'potential_hazard'
+      ? colors.danger
+      : risk === 'caution'
+        ? colors.amber
+        : colors.green;
   return (
     <>
       <Circle
@@ -111,6 +120,14 @@ function ViewMarker({
         strokeWidth={2}
         strokeDasharray={uncertain ? '3,2' : undefined}
       />
+      {risk === 'potential_hazard' && !uncertain && (
+        <Polygon
+          points={`${x},${y - 13} ${x - 12},${y + 10} ${x + 12},${y + 10}`}
+          fill="none"
+          stroke={color}
+          strokeWidth={2}
+        />
+      )}
       {heading !== null && (
         <Line
           x1={x}

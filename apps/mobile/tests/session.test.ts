@@ -222,3 +222,45 @@ test('cross-environment snapshot stops the session', async () => {
   h.receive({ ...snapshot, environment: 'simulation' });
   assert.equal(h.controller.state.phase, 'idle');
 });
+
+test('hazard snapshots accept typed conditions and reject invalid estimates', () => {
+  const peer = {
+    id: 'a',
+    distance_m: 50,
+    bearing_deg: 0,
+    relative_bearing_deg: 0,
+    speed_mps: 0,
+    heading_deg: null,
+    vehicle_type: 'truck',
+    accuracy_m: 3,
+    age_ms: 100,
+    stale: false,
+    uncertain: false,
+    risk_level: 'potential_hazard',
+    hazards: [
+      {
+        kind: 'potential_collision',
+        severity: 'potential_hazard',
+        distance_m: 50,
+        time_to_closest_approach_s: 5,
+      },
+    ],
+  };
+  assert.equal(
+    parseSnapshot({ ...snapshot, connected_vehicle_count: 1, vehicles: [peer] })
+      .vehicles[0].hazards[0].kind,
+    'potential_collision',
+  );
+  assert.throws(() =>
+    parseSnapshot({
+      ...snapshot,
+      connected_vehicle_count: 1,
+      vehicles: [
+        {
+          ...peer,
+          hazards: [{ ...peer.hazards[0], time_to_closest_approach_s: -1 }],
+        },
+      ],
+    }),
+  );
+});

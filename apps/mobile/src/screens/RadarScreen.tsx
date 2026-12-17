@@ -1,3 +1,4 @@
+import { HazardNotice } from '../components/HazardNotice';
 import { useKeepAwake } from 'expo-keep-awake';
 import { ScrollView, Text, View } from 'react-native';
 import { Action } from '../components/Action';
@@ -92,6 +93,11 @@ export function RadarScreen({
       {available &&
         snapshot.vehicles.map((peer, index) => (
           <View key={peer.id} style={ui.card}>
+            {!peer.stale &&
+              !peer.uncertain &&
+              peer.hazards.map((hazard) => (
+                <HazardNotice key={hazard.kind} hazard={hazard} />
+              ))}
             <Text style={ui.label}>
               {index + 1}. {peer.vehicle_type} · {Math.round(peer.distance_m)} m
             </Text>
@@ -105,7 +111,9 @@ export function RadarScreen({
                 ? 'Stale position — uncertain'
                 : peer.uncertain
                   ? 'Poor GPS — uncertain position'
-                  : 'Shared telemetry · risk not assessed'}
+                  : peer.hazards.length
+                    ? 'Potential hazard · shared telemetry'
+                    : 'Shared telemetry · no warning is not a safety guarantee'}
             </Text>
           </View>
         ))}
