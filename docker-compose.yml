@@ -12,6 +12,9 @@ services:
     restart: unless-stopped
   backend:
     build: ./backend
+    env_file:
+      - path: .env
+        required: false
     environment:
       FOGRADAR_REDIS_URL: redis://redis:6379/0
       FOGRADAR_NAMESPACE: ${FOGRADAR_NAMESPACE:-fogradar}

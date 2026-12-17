@@ -23,12 +23,12 @@ Start the root Docker stack: `docker compose up --build -d`.
 
 Configure while parked: enter the backend address, vehicle type and 500 m/1 km range; select simulation only for controlled demos. Start, grant location permission and wait for valid GPS position **and speed**. Android may provide approximate location; the app displays uncertainty and backend suppresses unreliable discovery. No coordinates, tokens or location history are persisted by the app.
 
-The radar is north-up. Cyan is your device; filled numbered circles are participants, hollow/dashed markers indicate stale or uncertain telemetry. Marker direction shows reported heading when available. The numbered list gives speed, distance, age and GPS accuracy. A blank radar is never an empty-road claim. Hazard detection and voice alerts remain unimplemented.
+The radar is north-up. Cyan is your device; filled numbered circles are participants, hollow/dashed markers indicate stale or uncertain telemetry. Marker direction shows reported heading when available. The numbered list gives speed, distance, age and GPS accuracy. A blank radar is never an empty-road claim. Potential stationary, braking and collision conditions are shown with text and caution/red markers (triangular outline for collision); voice alerts remain unimplemented.
 
 ## Lifecycle and limitations
 Foreground tracking only, approximately one-second updates (OS dependent). Keep-awake is active on the radar screen. Backgrounding, Android Back, ending the session or losing the socket stops GPS and clears local data. The app does not automatically resume. Restart while parked to create a fresh backend session. Pending watchers are removed if startup was cancelled. During outages, server expiry bounds cleanup when DELETE cannot be delivered. Unknown GPS speed is not silently replaced with zero; sharing waits for a valid speed fix.
 
-No GPS fixes are re-timestamped or repeatedly replayed. The controller rejects stale fixes, throttles uploads, sends heartbeat pings, validates incoming snapshots and clears peer markers after three seconds without updates. No lane claims, obstacle detection, background tracking, map, voice or certified hazard prediction.
+No GPS fixes are re-timestamped or repeatedly replayed. The controller rejects stale fixes, throttles uploads, sends heartbeat pings, validates incoming snapshots and clears peer markers after three seconds without updates. No lane claims, obstacle detection, background tracking, map, voice or certified hazard prediction. Current visual hazard estimates disappear with stale/uncertain snapshots.
 
 ## Checks
 ```powershell

@@ -42,3 +42,16 @@ Dependency audit: npm reports six moderate findings (no high/critical) in Expo/f
 Hazard stage 1: 28 backend tests passed locally (17 existing plus 11 engine cases/parameterizations). Tests cover confirmation, braking noise and expiry, TTC/CPA, crossing, equal/receding/opposed/parallel trajectories, missing headings, stale/inaccurate/future/misaligned observations, sample gaps, configuration and immutability. Ruff checks and formatting passed. These are synthetic algorithm tests, not automotive validation.
 
 Hazard stage 2: 31 backend tests passed (engine plus history/snapshot integration, actual WebSocket hazard notification and cooldown). Mobile TypeScript/lint checks passed and 12 mobile tests passed with the new typed hazard snapshot case. Hardware UI testing remains pending.
+
+## Hazard simulator final verification — December 17, 2026
+- 43 Python tests passed locally with fakeredis; 41 passed in the earlier real-Redis host run before two additional console/isolation tests were added.
+- Final suite on Python 3.12 Linux with real Redis in a disposable Docker container: **43 passed, 1 upstream Starlette/httpx deprecation warning, 2.91 s**.
+- Seven real-time CLI scenarios passed through the rebuilt Docker backend and Redis. See [measured synthetic results](SIMULATION_RESULTS.md). Expected stationary, braking and collision conditions were seen; normal/opposite/poor-GPS/stale cases produced no warnings. Reports contain no credentials.
+- Stationary confirmation also checks <=10 m net position drift across the confirmed run; the added synthetic drift case passes.
+- Console API tests cover schema validation, loopback Host, cross-origin rejection, one-run admission, cancellation and cleanup. Disabled backend simulation is tested to make no session-creation request.
+- Mobile: 12 TypeScript tests passed; typecheck and lint passed. Android Hermes export passed (1363 modules) with the new hazard notices/markers. Phone UI, voice, hardware GPS and certified safety behavior remain untested/unimplemented as previously documented.
+- Ruff and formatting passed. GitHub CI updated to include simulator checks but has not executed remotely.
+
+These are functional synthetic checks, not road trials, performance targets, general false-positive measurements or claims of safety certification. No AWS deployment is claimed. Simulator scenarios use one shared simulation namespace; do not run multiple copies of the same scenario concurrently.
+
+Final cleanup: simulation GEO index count was 0, and backend config confirmed simulation_enabled=false. The mobile runtime schema accepted all seven captured server snapshots. Console JavaScript passed `node --check`. Docker Compose supports the optional root `.env` for hazard settings; configuration validation passed.

@@ -61,8 +61,10 @@ class RiskEngine:
                 break
             run.append(frame)
         if len(run) >= self.s.stationary_observations:
+            drift, _ = distance_and_bearing(run[-1]["position"], run[0]["position"])
             signals["stationary"] = (
                 run[0]["observed_at"] - run[-1]["observed_at"] >= self.s.stationary_duration_s
+                and drift <= self.s.stationary_max_drift_m
             )
         # Two consecutive strong decelerations, not one noisy speed sample.
         for a, b, c in zip(history, history[1:], history[2:]):

@@ -18,8 +18,8 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.lock
       - run: python -m pip install -c backend/requirements.lock "./backend[dev]"
-      - run: ruff check backend scripts
-      - run: ruff format --check backend scripts
+      - run: ruff check backend scripts apps/simulator
+      - run: ruff format --check backend scripts apps/simulator
       - run: pytest backend/tests -q
       - run: pytest backend/tests -q
         env:

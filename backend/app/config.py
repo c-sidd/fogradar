@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     motion_min_interval_s: float = Field(default=0.5, gt=0)
     motion_max_interval_s: float = Field(default=2.5, gt=0)
     stationary_speed_mps: float = Field(default=0.5, ge=0)
+    stationary_max_drift_m: float = Field(default=10, gt=0)
     stationary_duration_s: float = Field(default=2, gt=0)
     stationary_observations: int = Field(default=3, ge=3, le=30)
     braking_deceleration_mps2: float = Field(default=3, gt=0)

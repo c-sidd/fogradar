@@ -109,3 +109,9 @@ def test_thresholds_are_configurable():
     )
     with pytest.raises(ValueError):
         Settings(stationary_observations=9)
+
+
+def test_stationary_rejects_position_drift_despite_zero_reported_speed():
+    engine = RiskEngine(Settings())
+    history = [frame(98 + i, 0, north=50 * i) for i in range(3)]
+    assert not engine.signals(history, 100)["stationary"]

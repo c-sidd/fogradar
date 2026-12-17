@@ -1,10 +1,14 @@
 import os
+import sys
 import uuid
+from pathlib import Path
 
 import fakeredis.aioredis
 import pytest
 from fastapi.testclient import TestClient
 from redis.asyncio import Redis
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps" / "simulator"))
 
 from app.config import Settings
 from app.main import create_app

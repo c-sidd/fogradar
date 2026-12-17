@@ -36,4 +36,6 @@ Set `FOGRADAR_ALLOW_SIMULATION=true` in `.env` and restart the backend (or recre
 ```
 This sends only explicitly simulated telemetry. Disable simulation when finished. It is a communication smoke test, not a road hazard test or load benchmark.
 
-See [protocol](../docs/API_PROTOCOL.md). A disconnected client creates a fresh session; reconnection/resumption is not implemented. Metrics, hazard estimation, mobile client, full simulator, AWS deployment and CloudWatch remain pending. Dependency constraints record the tested Windows environment; CI checks the Python 3.12 Linux installation separately.
+See [protocol](../docs/API_PROTOCOL.md). A disconnected client creates a fresh session; reconnection/resumption is not implemented. Hazard estimation, the mobile client and an isolated scenario simulator are implemented; metrics, AWS deployment and CloudWatch remain pending. See ../docs/HAZARD_ENGINE.md and ../apps/simulator/README.md. Dependency constraints record the tested Windows environment; CI checks the Python 3.12 Linux installation separately.
+
+Hazard thresholds are FOGRADAR_ environment settings. Docker Compose loads the optional root `.env` (copy `.env.example`); edit that file and recreate the backend to apply thresholds. Explicit Compose environment entries override that file, including the container Redis hostname and simulation switch.
