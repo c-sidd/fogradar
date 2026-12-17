@@ -2,7 +2,7 @@
   "expo": {
     "name": "FogRadar",
     "slug": "fogradar",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -17,7 +17,9 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "org.fogradar.mobile"
+      "package": "org.fogradar.mobile",
+      "versionCode": 2,
+      "allowBackup": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -32,7 +34,8 @@
         }
       ],
       "./plugins/withNetworkSecurity",
-      "expo-router"
+      "expo-router",
+      "./plugins/withLocalSigning"
     ],
     "scheme": "fogradar"
   }

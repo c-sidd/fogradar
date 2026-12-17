@@ -73,3 +73,5 @@ The production helper can verify recent CloudWatch readiness/accepted telemetry 
 
 ## Actual AWS deployment (supersedes earlier access blocker)
 December 17, 2026: deployed Ubuntu 24.04 t3.micro in ap-south-1 via the configured fogradar profile. Public trusted HTTPS/WSS, exact mobile networking code and all seven synthetic scenarios passed. Basic EC2 CloudWatch datapoints and security/cleanup permissions verified; Docker logs/stats used as agreed. 50 local Python tests passed. See [AWS verification](AWS_DEPLOYMENT_VERIFICATION.md) for exact evidence, limitations and results. No real GPS, physical-phone, road or load-validation results claimed.
+
+Android APK stage 1: AWS HTTPS default configuration and local release-signing plugin prepared. Mobile TypeScript, lint and 12 tests passed. No physical devices attached via ADB; APK assembly follows in the next stage.

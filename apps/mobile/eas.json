@@ -14,8 +14,17 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://13.232.160.232",
+        "FOGRADAR_ALLOW_HTTP": "0"
       }
     },
-    "production": {}
+    "production": {
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://13.232.160.232",
+        "FOGRADAR_ALLOW_HTTP": "0"
+      }
+    }
   }
 }

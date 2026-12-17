@@ -1,0 +1,68 @@
+param(
+    [string]$JdkPath = $env:JAVA_HOME,
+    [string]$SdkPath = $env:ANDROID_HOME,
+    [string]$BackendUrl = 'https://13.232.160.232'
+)
+$ErrorActionPreference = 'Stop'
+$projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$mobileRoot = Join-Path $projectRoot 'apps/mobile'
+$privateRoot = Join-Path $projectRoot '.deployment'
+$artifactRoot = Join-Path $projectRoot 'artifacts/android'
+if (!(Test-Path -LiteralPath (Join-Path $JdkPath 'bin/java.exe'))) { throw 'Set JAVA_HOME or -JdkPath to a JDK compatible with the generated Gradle version.' }
+if (!(Test-Path -LiteralPath $SdkPath)) { throw 'Set ANDROID_HOME or -SdkPath to the Android SDK.' }
+$origin = [Uri]$BackendUrl
+if ($origin.Scheme -ne 'https' -or $origin.AbsolutePath -ne '/' -or $origin.Query -or $origin.UserInfo) { throw 'An HTTPS backend origin is required.' }
+New-Item -ItemType Directory -Force $privateRoot,$artifactRoot | Out-Null
+$signingPath = Join-Path $privateRoot 'android-signing.local.json'
+$keystorePath = Join-Path $privateRoot 'fogradar-release.keystore'
+if (!(Test-Path -LiteralPath $signingPath)) {
+    if (Test-Path -LiteralPath $keystorePath) { throw 'Keystore exists without its signing config; preserve it and recover the existing configuration.' }
+    $bytes = [Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
+    $password = [Convert]::ToBase64String($bytes)
+    @{ storePassword=$password; keyPassword=$password; alias='fogradar' } | ConvertTo-Json | Set-Content -LiteralPath $signingPath
+}
+$signing = Get-Content -Raw -LiteralPath $signingPath | ConvertFrom-Json
+$env:JAVA_HOME = $JdkPath
+$env:ANDROID_HOME = $SdkPath
+$env:ANDROID_SDK_ROOT = $SdkPath
+$env:GRADLE_USER_HOME = Join-Path $privateRoot 'gradle'
+$env:EXPO_PUBLIC_API_URL = $origin.GetLeftPart([UriPartial]::Authority)
+$env:FOGRADAR_ALLOW_HTTP = '0'
+$env:FOGRADAR_LOCAL_RELEASE = '1'
+$env:FOGRADAR_KEYSTORE_FILE = $keystorePath
+$env:FOGRADAR_KEYSTORE_PASSWORD = $signing.storePassword
+$env:FOGRADAR_KEY_ALIAS = $signing.alias
+$env:FOGRADAR_KEY_PASSWORD = $signing.keyPassword
+$env:CI = '1'
+$env:NODE_ENV = 'production'
+try {
+    if (!(Test-Path -LiteralPath $keystorePath)) {
+        & (Join-Path $JdkPath 'bin/keytool.exe') -genkeypair -keystore $keystorePath -storetype JKS -alias $signing.alias -keyalg RSA -keysize 2048 -validity 3650 -dname 'CN=FogRadar Hackathon, O=FogRadar' -storepass:env FOGRADAR_KEYSTORE_PASSWORD -keypass:env FOGRADAR_KEY_PASSWORD
+        if ($LASTEXITCODE -ne 0) { throw 'Signing key generation failed.' }
+    }
+    # Restrict signing material to this Windows operator; never copy it into the APK or Git.
+    $operatorIdentity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    foreach ($file in @($signingPath,$keystorePath)) {
+        & icacls $file /inheritance:r /grant:r "${operatorIdentity}:(F)" | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'Could not protect local signing material.' }
+    }
+    Push-Location $mobileRoot
+    try {
+        & npx expo prebuild --platform android --no-install
+        if ($LASTEXITCODE -ne 0) { throw 'Expo native generation failed.' }
+        Push-Location (Join-Path $mobileRoot 'android')
+        try {
+            & .\gradlew.bat :app:assembleRelease --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m' '-PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86_64'
+            if ($LASTEXITCODE -ne 0) { throw 'Android release assembly failed.' }
+        } finally { Pop-Location }
+    } finally { Pop-Location }
+    $source = Join-Path $mobileRoot 'android/app/build/outputs/apk/release/app-release.apk'
+    $target = Join-Path $artifactRoot 'FogRadar-0.1.1.apk'
+    Copy-Item -LiteralPath $source -Destination $target -Force
+    $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$hash  FogRadar-0.1.1.apk" | Set-Content -LiteralPath (Join-Path $artifactRoot 'SHA256SUMS.txt')
+    Write-Output "APK created: $target"
+    Write-Output "SHA256: $hash"
+} finally {
+    Remove-Item Env:FOGRADAR_KEYSTORE_PASSWORD,Env:FOGRADAR_KEY_PASSWORD -ErrorAction SilentlyContinue
+}

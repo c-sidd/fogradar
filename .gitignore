@@ -14,3 +14,7 @@ coverage.xml
 *.local.json
 
 .deployment/
+
+artifacts/
+*.apk
+*.aab

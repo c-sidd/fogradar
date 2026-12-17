@@ -1,3 +1,4 @@
+import { DEFAULT_API_URL } from '../config/app';
 import { RadarScreen } from '../screens/RadarScreen';
 import { Action } from '../components/Action';
 import { useSession } from '../hooks/useSession';
@@ -9,7 +10,7 @@ import { Setup } from '../types/protocol';
 import { ui } from '../theme';
 export default function App() {
   const [setup, setSetup] = useState<Setup>({
-    baseUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8000',
+    baseUrl: DEFAULT_API_URL,
     vehicleType: 'car',
     radius: 500,
     environment: 'live',

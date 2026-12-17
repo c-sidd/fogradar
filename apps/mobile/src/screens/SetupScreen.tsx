@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../config/app';
 import { ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { Action } from '../components/Action';
 import { Setup, VehicleType } from '../types/protocol';
@@ -23,6 +24,9 @@ export function SetupScreen({
       <Text style={ui.subtitle}>COOPERATIVE ROAD AWARENESS</Text>
       <Text style={ui.title}>FogRadar</Text>
       <Text style={ui.text}>See beyond the fog.</Text>
+      <Text style={ui.muted}>
+        Android test build {APP_VERSION} · foreground GPS only
+      </Text>
       <View style={ui.card}>
         <Text style={ui.label}>Set up while parked</Text>
         <Text style={ui.muted}>
