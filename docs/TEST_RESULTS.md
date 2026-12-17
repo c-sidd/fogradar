@@ -38,3 +38,5 @@ Not verified: APK compilation/install, UI on an emulator or phone, Android GPS/p
 Final SDK-aligned Android export repeated successfully after system UI/REST timeout changes: 1362 modules, Hermes bundle exported to ignored local dist. Final native prebuild completed without the prior system UI warning.
 
 Dependency audit: npm reports six moderate findings (no high/critical) in Expo/fingerprint/minimatch and SVG CSS parsing dependency chains. Suggested automatic fixes require incompatible downgrades (Expo 52 / SVG 10); those were not applied to the SDK 58 app. The app renders fixed local SVG primitives, not user-supplied SVG/XML. Findings remain open for an upstream-compatible dependency update.
+
+Hazard stage 1: 28 backend tests passed locally (17 existing plus 11 engine cases/parameterizations). Tests cover confirmation, braking noise and expiry, TTC/CPA, crossing, equal/receding/opposed/parallel trajectories, missing headings, stale/inaccurate/future/misaligned observations, sample gaps, configuration and immutability. Ruff checks and formatting passed. These are synthetic algorithm tests, not automotive validation.

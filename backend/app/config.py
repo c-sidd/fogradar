@@ -17,6 +17,29 @@ class Settings(BaseSettings):
     max_accuracy_m: float = Field(default=50, gt=0)
     max_speed_mps: float = Field(default=70, gt=0)
     max_clock_skew_s: float = Field(default=5, gt=0)
+    # Prototype heuristics, not certified automotive thresholds.
+    hazard_max_accuracy_m: float = Field(default=15, gt=0)
+    hazard_max_combined_accuracy_m: float = Field(default=20, gt=0)
+    hazard_max_time_offset_s: float = Field(default=1.5, gt=0)
+    hazard_future_tolerance_s: float = Field(default=0.5, ge=0)
+    history_size: int = Field(default=8, ge=3, le=30)
+    history_window_s: float = Field(default=8, ge=3)
+    motion_min_interval_s: float = Field(default=0.5, gt=0)
+    motion_max_interval_s: float = Field(default=2.5, gt=0)
+    stationary_speed_mps: float = Field(default=0.5, ge=0)
+    stationary_duration_s: float = Field(default=2, gt=0)
+    stationary_observations: int = Field(default=3, ge=3, le=30)
+    braking_deceleration_mps2: float = Field(default=3, gt=0)
+    braking_hold_s: float = Field(default=3, gt=0)
+    warning_distance_m: float = Field(default=300, gt=0)
+    path_half_width_m: float = Field(default=12, gt=0)
+    same_heading_tolerance_deg: float = Field(default=35, gt=0, le=90)
+    opposed_heading_deg: float = Field(default=120, ge=90, le=180)
+    min_driver_speed_mps: float = Field(default=2, gt=0)
+    min_closing_speed_mps: float = Field(default=1, gt=0)
+    collision_horizon_s: float = Field(default=8, gt=0)
+    collision_distance_m: float = Field(default=8, gt=0)
+    alert_cooldown_s: float = Field(default=10, gt=0)
     allow_simulation: bool = False
     max_connections: int = Field(default=250, ge=1)
     session_creations_per_minute: int = Field(default=20, ge=1)
@@ -25,4 +48,8 @@ class Settings(BaseSettings):
     def validate_freshness(self):
         if self.remove_after_s <= self.stale_after_s:
             raise ValueError("remove_after_s must exceed stale_after_s")
+        if self.motion_min_interval_s >= self.motion_max_interval_s:
+            raise ValueError("motion interval bounds are inconsistent")
+        if self.stationary_observations > self.history_size:
+            raise ValueError("stationary confirmation exceeds retained history")
         return self
