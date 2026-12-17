@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { RadarScreen } from '../screens/RadarScreen';
 import { Action } from '../components/Action';
 import { useSession } from '../hooks/useSession';
 import { useState } from 'react';
@@ -20,16 +20,13 @@ export default function App() {
       <SafeAreaView style={ui.screen}>
         <StatusBar style="light" />
         {state.phase === 'active' ? (
-          <View style={ui.content}>
-            <Text style={ui.title}>Session connected</Text>
-            <Text style={ui.text}>{state.message ?? 'GPS sharing active'}</Text>
-            <Action
-              label="End session"
-              onPress={() => {
-                void controller.stop();
-              }}
-            />
-          </View>
+          <RadarScreen
+            state={state}
+            setup={setup}
+            onEnd={() => {
+              void controller.stop('Session ended. Location sharing stopped.');
+            }}
+          />
         ) : (
           <>
             <SetupScreen

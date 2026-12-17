@@ -23,3 +23,18 @@ Target runtime verification: disposable Docker Python 3.12.16 Linux container, t
 Mobile stage 1: official Expo SDK 58 TypeScript scaffold, Android config and setup UI. TypeScript check passed locally. Native device verification is pending.
 
 Mobile stage 2: 10 TypeScript protocol/lifecycle tests pass. The exact mobile SessionController + REST + WebSocket implementation passed an isolated two-client backend smoke test (~111 m) against Docker FastAPI/Redis. GPS providers were synthetic; no Android hardware results are claimed.
+
+## Mobile radar verification — December 17, 2026
+- TypeScript check: passed after resolving Node type declarations and the REST timeout-call signature.
+- ESLint: passed locally for app, services and tests.
+- 11 Node/TypeScript tests passed, covering telemetry conversion, unknown speed/heading, URL security, incoming schema validation, north-up projection, throttling, stale snapshots, disconnect/restart, permission denial, late session creation cleanup, late GPS watcher cleanup, cross-environment rejection, and REST create/revoke headers.
+- Actual mobile SessionController/SessionApi/openSocket smoke test against Docker FastAPI/Redis: passed, two synthetic GPS participants discovered each other at approximately 111 m. Repeated successfully after final REST timeout changes. Simulation disabled afterward.
+- Expo SDK dependency version check: passed.
+- Android JavaScript/Hermes export: passed (1362 modules before final system UI dependency). Native prebuild generated successfully; main manifest requests foreground location, does not request background location/foreground location service, and disables cleartext by default.
+- CI configuration added for installation, types, lint, tests, SDK alignment and Android export; not run remotely.
+
+Not verified: APK compilation/install, UI on an emulator or phone, Android GPS/permission dialogs, measured one-second device cadence, hardware background/Back behavior, two real phones, battery use, voice or hazard detection. Synthetic GPS tests are not physical-device results. Expo default assets remain placeholders, attributed to its MIT scaffold.
+
+Final SDK-aligned Android export repeated successfully after system UI/REST timeout changes: 1362 modules, Hermes bundle exported to ignored local dist. Final native prebuild completed without the prior system UI warning.
+
+Dependency audit: npm reports six moderate findings (no high/critical) in Expo/fingerprint/minimatch and SVG CSS parsing dependency chains. Suggested automatic fixes require incompatible downgrades (Expo 52 / SVG 10); those were not applied to the SDK 58 app. The app renders fixed local SVG primitives, not user-supplied SVG/XML. Findings remain open for an upstream-compatible dependency update.

@@ -1,17 +1,29 @@
 import { Credentials, Setup } from '../types/protocol';
 import { credentialsSchema } from './protocol';
+async function request(url: string, options: RequestInit, timeout: number) {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), timeout);
+  try {
+    return await fetch(url, { ...options, signal: abort.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 export class SessionApi {
   async create(setup: Setup): Promise<Credentials> {
-    const response = await fetch(`${setup.baseUrl}/api/v1/sessions`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        vehicle_type: setup.vehicleType,
-        discovery_radius_m: setup.radius,
-        environment: setup.environment,
-      }),
-      signal: AbortSignal.timeout(10000),
-    });
+    const response = await request(
+      `${setup.baseUrl}/api/v1/sessions`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          vehicle_type: setup.vehicleType,
+          discovery_radius_m: setup.radius,
+          environment: setup.environment,
+        }),
+      },
+      10000,
+    );
     if (!response.ok)
       throw new Error(
         response.status === 403
@@ -23,13 +35,13 @@ export class SessionApi {
     return credentialsSchema.parse(await response.json());
   }
   async end(baseUrl: string, credentials: Credentials): Promise<void> {
-    const response = await fetch(
+    const response = await request(
       `${baseUrl}/api/v1/sessions/${credentials.session_id}`,
       {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${credentials.token}` },
-        signal: AbortSignal.timeout(5000),
       },
+      5000,
     );
     if (!response.ok && response.status !== 401)
       throw new Error('Session cleanup unavailable. Server data will expire.');

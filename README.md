@@ -1,7 +1,7 @@
 # FogRadar â€” See beyond the fog
 Winter Hacks 2026 cooperative smartphone road-awareness prototype.
 
-Participating phones share location and movement through an AWS-hosted backend. Nearby participants appear on a driver-centred radar. The backend implements expiring sessions, validated WebSocket telemetry and Redis-backed nearby discovery. The mobile app, full simulator, hazard engine and AWS deployment are pending.
+Participating phones share location and movement through an AWS-hosted backend. Nearby participants appear on a driver-centred radar. The backend implements expiring sessions, validated WebSocket telemetry and Redis-backed nearby discovery. The Android-first Expo app implements session setup, foreground GPS and a connected live radar. The full simulator, hazard engine and AWS deployment are pending.
 
 ## Layout
 - `apps/mobile/`: planned Android-first Expo/TypeScript application.
@@ -20,3 +20,6 @@ See [architecture](docs/ARCHITECTURE.md), [protocol](docs/API_PROTOCOL.md), [tes
 
 ## Run the backend
 See [backend setup and verification](backend/README.md). With Docker Desktop running: `docker compose up --build -d`. API docs: http://localhost:8000/docs .
+
+## Android application
+See [mobile setup](apps/mobile/README.md) for development builds, device networking and verification. Native device testing is pending.
