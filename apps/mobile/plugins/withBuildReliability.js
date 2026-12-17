@@ -1,8 +1,33 @@
-const { withDangerousMod } = require('expo/config-plugins');
+const {
+  withDangerousMod,
+  withProjectBuildGradle,
+} = require('expo/config-plugins');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-module.exports = (config) =>
-  withDangerousMod(config, [
+module.exports = (config) => {
+  config = withProjectBuildGradle(config, (config) => {
+    const marker = '// FogRadar local native compiler limits';
+    if (!config.modResults.contents.includes(marker)) {
+      config.modResults.contents += `
+${marker}
+if (System.getenv('FOGRADAR_LOCAL_RELEASE') == '1') {
+    subprojects { nativeProject ->
+        ['com.android.application', 'com.android.library'].each { pluginId ->
+            nativeProject.plugins.withId(pluginId) {
+                nativeProject.extensions.getByName('android').defaultConfig.externalNativeBuild.cmake.arguments.addAll([
+                    '-DCMAKE_JOB_POOLS=fogradar_compile=2;fogradar_link=1',
+                    '-DCMAKE_JOB_POOL_COMPILE=fogradar_compile',
+                    '-DCMAKE_JOB_POOL_LINK=fogradar_link'
+                ])
+            }
+        }
+    }
+}
+`;
+    }
+    return config;
+  });
+  return withDangerousMod(config, [
     'android',
     async (config) => {
       const wrapper = path.join(
@@ -17,3 +42,4 @@ module.exports = (config) =>
       return config;
     },
   ]);
+};

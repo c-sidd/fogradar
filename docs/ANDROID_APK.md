@@ -15,7 +15,11 @@ $jdkRoot = (Resolve-Path '.deployment/android-tools/jdk21/jdk21.0.13_1').Path
 .\scripts\verify-android.ps1 -JdkPath $jdkRoot -SdkPath 'C:\Users\CS\AppData\Local\Android\Sdk'
 ```
 
+Use your own full JDK path on another computer. Install JavaScript dependencies after checkout or lockfile changes; omit `npm ci` on subsequent unchanged builds to retain the native dependency cache. First builds compile substantial C++ dependencies for all three architectures.
+
 The build generates native files using Expo config plugins, selects CMake 3.31.6 only for this local Windows invocation, assembles a release with an embedded Hermes bundle and copies it to `artifacts/android/FogRadar-0.1.1.apk`. Add `-Diagnostic` for Gradle diagnostics. Official dependencies and missing supported SDK components may require downloads. A failed build exits with an error; it must not be reported as a completed APK.
+
+Local release builds limit native compilation to two jobs and linking to one job per module using CMake/Ninja pools. Gradle runs at most two tasks concurrently. This avoids the observed 36 concurrent compilers exhausting the 16 GiB development computer. These limits apply only with the local-release environment flag, not to unrelated builds or EAS. Changing CMake arguments creates a new native configuration and can require recompilation; completed caches are retained on disk.
 
 If the EC2 IP changes, first restore trusted HTTPS/WSS at the new origin, then pass the same `-BackendUrl https://NEW_IP` to both scripts. The setup screen also permits a different trusted HTTPS origin without rebuilding.
 
