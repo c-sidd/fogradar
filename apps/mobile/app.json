@@ -35,7 +35,8 @@
       ],
       "./plugins/withNetworkSecurity",
       "expo-router",
-      "./plugins/withLocalSigning"
+      "./plugins/withLocalSigning",
+      "./plugins/withBuildReliability"
     ],
     "scheme": "fogradar"
   }

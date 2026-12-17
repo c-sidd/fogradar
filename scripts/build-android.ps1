@@ -1,7 +1,8 @@
 param(
     [string]$JdkPath = $env:JAVA_HOME,
     [string]$SdkPath = $env:ANDROID_HOME,
-    [string]$BackendUrl = 'https://13.232.160.232'
+    [string]$BackendUrl = 'https://13.232.160.232',
+    [switch]$Diagnostic
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -52,7 +53,11 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Expo native generation failed.' }
         Push-Location (Join-Path $mobileRoot 'android')
         try {
-            & .\gradlew.bat :app:assembleRelease --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m' '-PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86_64'
+            $gradleArguments = @(':app:assembleRelease', '--no-daemon', '--max-workers=2', '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m', '-PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86_64')
+            # SDK 58 reads this property for all native modules. Ninja 1.12+ supports Windows long paths.
+            $gradleArguments += '-Pandroid.cmakeVersion=3.31.6'
+            if ($Diagnostic) { $gradleArguments += @('--info', '--stacktrace') }
+            & .\gradlew.bat @gradleArguments
             if ($LASTEXITCODE -ne 0) { throw 'Android release assembly failed.' }
         } finally { Pop-Location }
     } finally { Pop-Location }
