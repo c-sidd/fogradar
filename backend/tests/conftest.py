@@ -1,0 +1,36 @@
+import os
+import uuid
+
+import fakeredis.aioredis
+import pytest
+from fastapi.testclient import TestClient
+from redis.asyncio import Redis
+
+from app.config import Settings
+from app.main import create_app
+
+
+@pytest.fixture
+def client():
+    url = os.getenv("FOGRADAR_TEST_REDIS_URL")
+    redis = (
+        Redis.from_url(url, decode_responses=True)
+        if url
+        else fakeredis.aioredis.FakeRedis(decode_responses=True)
+    )
+    app = create_app(
+        Settings(
+            namespace="test_" + uuid.uuid4().hex, snapshot_interval_s=0.05, allow_simulation=True
+        ),
+        redis,
+    )
+    with TestClient(app) as client:
+        yield client
+
+        async def cleanup():
+            keys = [key async for key in redis.scan_iter(app.state.settings.namespace + ":*")]
+            if keys:
+                await redis.delete(*keys)
+            await redis.aclose()
+
+        client.portal.call(cleanup)
