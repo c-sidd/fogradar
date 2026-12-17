@@ -7,8 +7,7 @@ const path = require('node:path');
 module.exports = (config) => {
   config = withProjectBuildGradle(config, (config) => {
     const marker = '// FogRadar local native compiler limits';
-    if (!config.modResults.contents.includes(marker)) {
-      config.modResults.contents += `
+    const limits = `
 ${marker}
 if (System.getenv('FOGRADAR_LOCAL_RELEASE') == '1') {
     subprojects { nativeProject ->
@@ -24,7 +23,21 @@ if (System.getenv('FOGRADAR_LOCAL_RELEASE') == '1') {
     }
 }
 `;
-    }
+    // React's root plugin evaluates :app immediately. Register hooks before it.
+    const rootPlugin = 'apply plugin: "com.facebook.react.rootproject"';
+    const contents = config.modResults.contents.replace(limits, '');
+    if (contents.includes(marker))
+      throw new Error(
+        'Regenerate Android cleanly to update native build limits.',
+      );
+    if (!contents.includes(rootPlugin))
+      throw new Error(
+        'Unsupported Android template: React root plugin missing.',
+      );
+    config.modResults.contents = contents.replace(
+      rootPlugin,
+      limits + rootPlugin,
+    );
     return config;
   });
   return withDangerousMod(config, [
