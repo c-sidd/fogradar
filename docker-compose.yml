@@ -1,0 +1,32 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    environment:
+      FOGRADAR_REDIS_URL: redis://redis:6379/0
+      FOGRADAR_NAMESPACE: ${FOGRADAR_NAMESPACE:-fogradar}
+      FOGRADAR_SESSION_TTL_S: ${FOGRADAR_SESSION_TTL_S:-3600}
+      FOGRADAR_STALE_AFTER_S: ${FOGRADAR_STALE_AFTER_S:-3}
+      FOGRADAR_REMOVE_AFTER_S: ${FOGRADAR_REMOVE_AFTER_S:-10}
+      FOGRADAR_ALLOW_SIMULATION: ${FOGRADAR_ALLOW_SIMULATION:-false}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped

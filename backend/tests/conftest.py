@@ -14,7 +14,7 @@ from app.main import create_app
 def client():
     url = os.getenv("FOGRADAR_TEST_REDIS_URL")
     redis = (
-        Redis.from_url(url, decode_responses=True)
+        Redis.from_url(url, decode_responses=True, socket_connect_timeout=2, socket_timeout=2)
         if url
         else fakeredis.aioredis.FakeRedis(decode_responses=True)
     )
