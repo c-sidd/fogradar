@@ -15,7 +15,10 @@ if (!$tools) { throw 'No Android build-tools directory found.' }
 $signer = Join-Path $tools.FullName 'apksigner.bat'
 $signature = & $signer verify --verbose --print-certs $ApkPath
 if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed.' }
-if (!($signature -match 'Signer #1 certificate DN:.*CN=FogRadar Hackathon')) { throw 'Unexpected release signing identity.' }
+if (!($signature -match '^Number of signers: 1$')) { throw 'Exactly one APK signer is required.' }
+if (!($signature -match 'certificate DN:.*CN=FogRadar Hackathon(?:,|$)')) { throw 'Unexpected release signing identity.' }
+& (Join-Path $tools.FullName 'zipalign.exe') -c -P 16 4 $ApkPath
+if ($LASTEXITCODE -ne 0) { throw 'APK ZIP alignment verification failed.' }
 $badging = & (Join-Path $tools.FullName 'aapt2.exe') dump badging $ApkPath
 if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect APK package metadata.' }
 $manifest = & (Join-Path $tools.FullName 'aapt2.exe') dump xmltree $ApkPath --file AndroidManifest.xml
@@ -25,6 +28,7 @@ if ($badging -match 'application-debuggable') { throw 'APK must not be debuggabl
 $cleartext = $manifest | Select-String 'usesCleartextTraffic'
 if (!$cleartext -or "$cleartext" -notmatch '=\s*(?:\(type[^)]*\))?\s*(?:0x0\b|false\b)') { throw 'Cleartext traffic must be explicitly disabled.' }
 if ($manifest -match 'ACCESS_BACKGROUND_LOCATION|FOREGROUND_SERVICE_LOCATION') { throw 'This test build must use foreground location only.' }
+if ($manifest -match 'android\.permission\.(READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|SYSTEM_ALERT_WINDOW|VIBRATE)') { throw 'Unused scaffold permissions must be removed from the release.' }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::OpenRead($ApkPath)
 try {
