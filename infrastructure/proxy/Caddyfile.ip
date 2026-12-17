@@ -1,0 +1,22 @@
+{
+    admin off
+    servers {
+        protocols h1 h2
+    }
+}
+{$FOGRADAR_PUBLIC_IP} {
+    tls force_automate {
+        issuer acme https://acme-v02.api.letsencrypt.org/directory {
+            profile shortlived
+            disable_tlsalpn_challenge
+        }
+    }
+    header {
+        X-Content-Type-Options nosniff
+        -Server
+    }
+    request_body {
+        max_size 8KB
+    }
+    reverse_proxy backend:8000
+}

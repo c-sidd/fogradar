@@ -1,0 +1,55 @@
+name: fogradar-hackathon
+x-logging: &bounded-logs
+  driver: local
+  options: {max-size: "5m", max-file: "2"}
+services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 15
+    restart: unless-stopped
+    logging: *bounded-logs
+  backend:
+    build: ../../backend
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--ws-max-size", "4096", "--ws-max-queue", "16", "--proxy-headers", "--forwarded-allow-ips=*", "--no-access-log"]
+    environment:
+      FOGRADAR_REDIS_URL: redis://redis:6379/0
+      FOGRADAR_NAMESPACE: fogradar
+      FOGRADAR_ALLOWED_WS_ORIGINS: '["https://${FOGRADAR_PUBLIC_IP}"]'
+      FOGRADAR_ALLOW_SIMULATION: "true"
+      FOGRADAR_SIMULATION_ONLY: ${FOGRADAR_SIMULATION_ONLY:-true}
+      FOGRADAR_MAX_CONNECTIONS: "100"
+      FOGRADAR_METRICS_FILE: /srv/metrics/metrics.jsonl
+    mem_limit: 384m
+    volumes: [/opt/fogradar/var:/srv/metrics]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      redis: {condition: service_healthy}
+    restart: unless-stopped
+    logging: *bounded-logs
+  caddy:
+    image: caddy:2.11-alpine
+    mem_limit: 128m
+    environment:
+      FOGRADAR_PUBLIC_IP: ${FOGRADAR_PUBLIC_IP}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ../proxy/Caddyfile.ip:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend: {condition: service_healthy}
+    restart: unless-stopped
+    logging: *bounded-logs
+volumes:
+  caddy_data:
+  caddy_config:

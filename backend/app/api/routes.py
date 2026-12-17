@@ -32,12 +32,15 @@ async def config(request: Request):
         "remove_after_s": settings.remove_after_s,
         "max_accuracy_m": settings.max_accuracy_m,
         "simulation_enabled": settings.allow_simulation,
+        "simulation_only": settings.simulation_only,
     }
 
 
 @router.post("/api/v1/sessions", status_code=201, response_model=SessionCreated)
 async def create_session(body: SessionCreate, request: Request, response: Response):
     settings = request.app.state.settings
+    if settings.simulation_only and body.environment != "simulation":
+        raise HTTPException(403, "Only synthetic simulation sessions are enabled")
     if body.environment == "simulation" and not settings.allow_simulation:
         raise HTTPException(403, "Simulation disabled")
     address = request.client.host if request.client else "unknown"

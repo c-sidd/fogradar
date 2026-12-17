@@ -30,3 +30,9 @@ def test_validation_and_simulation_gate():
         )
         assert client.post("/api/v1/sessions", json={}).status_code == 201
         assert client.post("/api/v1/sessions", json={}).status_code == 429
+
+
+def test_synthetic_only_deployment_rejects_live_sessions(client):
+    client.app.state.settings.simulation_only = True
+    assert client.post("/api/v1/sessions", json={"environment": "live"}).status_code == 403
+    assert client.post("/api/v1/sessions", json={"environment": "simulation"}).status_code == 201

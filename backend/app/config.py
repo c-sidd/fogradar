@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     collision_horizon_s: float = Field(default=8, gt=0)
     collision_distance_m: float = Field(default=8, gt=0)
     alert_cooldown_s: float = Field(default=10, gt=0)
+    simulation_only: bool = False
     allow_simulation: bool = False
     max_connections: int = Field(default=250, ge=1)
     session_creations_per_minute: int = Field(default=20, ge=1)
