@@ -71,7 +71,7 @@ def launch(admin_ip):
         [item for item in subnets if item["MapPublicIpOnLaunch"]],
         key=lambda item: item["AvailabilityZone"],
     )
-    # Permission preflight is non-mutating. DryRunOperation is the expected success exception.
+    # Operator dry runs and cost estimate are recorded in docs/AWS_PREFLIGHT.md.
     tags = [{"Key": "Project", "Value": "FogRadar"}, {"Key": "Name", "Value": NAME}]
     state = {
         "profile": "fogradar",

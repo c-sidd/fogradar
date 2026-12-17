@@ -1,5 +1,6 @@
 {
     admin off
+    default_sni {$FOGRADAR_PUBLIC_IP}
     servers {
         protocols h1 h2
     }
