@@ -32,6 +32,10 @@ async def receive_message(ws: WebSocket, timeout: float, limit: int) -> str:
 async def vehicle_socket(ws: WebSocket):
     state = ws.app.state
     settings = state.settings
+    origin = ws.headers.get("origin")
+    if origin and origin not in settings.allowed_ws_origins:
+        await ws.close(code=1008)
+        return
     await ws.accept()
     session = None
     claimed = False
@@ -56,6 +60,7 @@ async def vehicle_socket(ws: WebSocket):
             await send(snapshot)
             for alert in alerts.events(snapshot, time.time()):
                 await send(alert)
+                state.monitoring.increment("AlertsSent")
             await asyncio.sleep(settings.snapshot_interval_s)
 
     try:
@@ -118,7 +123,9 @@ async def vehicle_socket(ws: WebSocket):
             try:
                 event = ClientEvent.validate_json(raw)
                 if isinstance(event, Telemetry):
+                    started = time.perf_counter()
                     own = await state.vehicles.update(session, event, own)
+                    state.monitoring.telemetry(time.perf_counter() - started)
                 elif isinstance(event, ConfigUpdate):
                     session.discovery_radius_m = event.discovery_radius_m
                 elif isinstance(event, Ping):
@@ -128,6 +135,7 @@ async def vehicle_socket(ws: WebSocket):
                     await ws.close(code=1000)
                     return
             except (ValidationError, ValueError, json.JSONDecodeError) as exc:
+                state.monitoring.increment("ClientMessagesRejected")
                 code = "invalid_message" if isinstance(exc, ValidationError) else str(exc)
                 await send({"type": "error", "code": code})
     except (WebSocketDisconnect, RuntimeError):
@@ -136,6 +144,7 @@ async def vehicle_socket(ws: WebSocket):
         with suppress(RuntimeError, WebSocketDisconnect):
             await ws.close(code=1008, reason="Connection timed out")
     except RedisError:
+        state.monitoring.increment("RedisFailures")
         with suppress(RuntimeError, WebSocketDisconnect):
             await ws.close(code=1011, reason="Live data unavailable")
     finally:
@@ -146,6 +155,7 @@ async def vehicle_socket(ws: WebSocket):
             ):
                 await sender
         if claimed:
+            state.monitoring.increment("Disconnects")
             try:
                 await state.repository.delete_session(session)
             except RedisError:

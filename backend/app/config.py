@@ -4,6 +4,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="FOGRADAR_", env_file=".env", extra="ignore")
+    metrics_file: str | None = None
+    metrics_service: str = Field(default="FogRadar", pattern=r"^[a-zA-Z0-9_-]{1,64}$")
+    metrics_interval_s: int = Field(default=60, ge=1, le=300)
+    allowed_ws_origins: list[str] = []
     redis_url: str = "redis://localhost:6379/0"
     namespace: str = Field(default="fogradar", pattern=r"^[a-zA-Z0-9_-]+$")
     session_ttl_s: int = Field(default=3600, ge=30, le=86400)

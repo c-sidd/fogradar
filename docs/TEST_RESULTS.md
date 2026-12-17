@@ -55,3 +55,5 @@ Hazard stage 2: 31 backend tests passed (engine plus history/snapshot integratio
 These are functional synthetic checks, not road trials, performance targets, general false-positive measurements or claims of safety certification. No AWS deployment is claimed. Simulator scenarios use one shared simulation namespace; do not run multiple copies of the same scenario concurrently.
 
 Final cleanup: simulation GEO index count was 0, and backend config confirmed simulation_enabled=false. The mobile runtime schema accepted all seven captured server snapshots. Console JavaScript passed `node --check`. Docker Compose supports the optional root `.env` for hazard settings; configuration validation passed.
+
+Deployment stage 1: 45 backend tests passed locally, including aggregate CloudWatch EMF structure/reset/privacy and browser WebSocket Origin admission. Targeted monitoring tests passed again after naming rejected-message counts accurately. CloudWatch delivery and public HTTPS/WSS have not yet been tested; AWS access and a DNS hostname are not configured.
