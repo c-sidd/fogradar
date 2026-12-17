@@ -2,7 +2,10 @@ param(
     [string]$JdkPath = $env:JAVA_HOME,
     [string]$SdkPath = $env:ANDROID_HOME,
     [string]$BackendUrl = 'https://13.232.160.232',
-    [switch]$Diagnostic
+    [ValidateSet('arm64-v8a','armeabi-v7a','x86_64')]
+    [string[]]$Architectures = @('arm64-v8a'),
+    [switch]$Diagnostic,
+    [switch]$ReuseNative
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -53,11 +56,13 @@ try {
     }
     Push-Location $mobileRoot
     try {
-        & npx expo prebuild --platform android --no-install
+        $prebuildArguments = @('expo','prebuild','--platform','android','--no-install')
+        if ($ReuseNative) { $prebuildArguments += '--no-clean' }
+        & npx @prebuildArguments
         if ($LASTEXITCODE -ne 0) { throw 'Expo native generation failed.' }
         Push-Location (Join-Path $mobileRoot 'android')
         try {
-            $gradleArguments = @(':app:assembleRelease', '--no-daemon', '--max-workers=2', '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m', '-PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86_64')
+            $gradleArguments = @(':app:assembleRelease', '--no-daemon', '--max-workers=2', '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m', "-PreactNativeArchitectures=$($Architectures -join ',')")
             # SDK 58 reads this property for all native modules. Ninja 1.12+ supports Windows long paths.
             $gradleArguments += '-Pandroid.cmakeVersion=3.31.6'
             if ($Diagnostic) { $gradleArguments += @('--info', '--stacktrace') }

@@ -15,7 +15,9 @@ $jdkRoot = (Resolve-Path '.deployment/android-tools/jdk21/jdk21.0.13_1').Path
 .\scripts\verify-android.ps1 -JdkPath $jdkRoot -SdkPath 'C:\Users\CS\AppData\Local\Android\Sdk'
 ```
 
-Use your own full JDK path on another computer. Install JavaScript dependencies after checkout or lockfile changes; omit `npm ci` on subsequent unchanged builds to retain the native dependency cache. First builds compile substantial C++ dependencies for all three architectures.
+Use your own full JDK path on another computer. Install JavaScript dependencies after checkout or lockfile changes; omit `npm ci` on subsequent unchanged builds to retain the native dependency cache. First builds compile substantial C++ dependencies. The default phone APK is **ARM64**, selected for the user's current-generation Android phones. To build a wider APK, pass `-Architectures @('arm64-v8a','armeabi-v7a','x86_64')`; an emulator-only APK can use `-Architectures x86_64`. Check the ABI list in the verification report before installing.
+
+For a retry with unchanged app/config-plugin configuration, `-ReuseNative` uses Expo's `--no-clean` mode to retain the generated project's cache. Omit it after config-plugin changes so Expo regenerates the native project cleanly.
 
 The build generates native files using Expo config plugins, selects CMake 3.31.6 only for this local Windows invocation, assembles a release with an embedded Hermes bundle and copies it to `artifacts/android/FogRadar-0.1.1.apk`. Add `-Diagnostic` for Gradle diagnostics. Official dependencies and missing supported SDK components may require downloads. A failed build exits with an error; it must not be reported as a completed APK.
 

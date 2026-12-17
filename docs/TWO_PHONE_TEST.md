@@ -2,6 +2,8 @@
 Use the same signed standalone APK on both Android phones. This is a controlled prototype test; no driving or sudden-braking experiment is needed. Configure while parked, or test on foot in a safe open area away from traffic.
 
 ## Install
+The phone release targets **ARM64** for the current-generation Android phones you described. Confirm the actual minimum Android version and ABI in `docs/ANDROID_APK.md`; older 32-bit phones need a separately selected build architecture.
+
 1. Transfer `artifacts/android/FogRadar-0.1.1.apk` from this computer to each phone (USB file transfer is sufficient). Open the APK in the phone's file manager. If Android asks, allow this file manager to install this APK; revoke that permission afterward if desired. Do not disable device security broadly.
 2. Install **FogRadar**, not Expo Go. This release contains its JavaScript bundle and needs neither Metro, a USB cable, nor a shared Wi-Fi network while running. Both phones need working internet.
 3. If Android reports a conflicting existing package/signature, remove an older FogRadar test installation first, then install this APK. In-memory session state is discarded; no saved journeys are expected. Keep the same local signing key for future in-place updates.
