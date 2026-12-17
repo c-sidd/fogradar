@@ -1,9 +1,13 @@
 param(
     [string]$JdkPath = $env:JAVA_HOME,
     [string]$SdkPath = $env:ANDROID_HOME,
+    [string]$BackendUrl = 'https://13.232.160.232',
     [string]$ApkPath = (Join-Path $PSScriptRoot '../artifacts/android/FogRadar-0.1.1.apk')
 )
 $ErrorActionPreference = 'Stop'
+$origin = [Uri]$BackendUrl
+if ($origin.Scheme -ne 'https' -or $origin.AbsolutePath -ne '/' -or $origin.Query -or $origin.UserInfo) { throw 'An HTTPS backend origin is required.' }
+$expectedOrigin = $origin.GetLeftPart([UriPartial]::Authority)
 $ApkPath = (Resolve-Path -LiteralPath $ApkPath).Path
 $env:JAVA_HOME = $JdkPath
 $tools = Get-ChildItem -LiteralPath (Join-Path $SdkPath 'build-tools') -Directory | Where-Object Name -Match '^\d+\.\d+\.\d+$' | Sort-Object { [Version]$_.Name } -Descending | Select-Object -First 1
@@ -28,12 +32,12 @@ try {
     if (!$entry -or $entry.Length -lt 100000) { throw 'Standalone JavaScript bundle missing.' }
     $reader = [IO.StreamReader]::new($entry.Open(), [Text.Encoding]::UTF8)
     try { $bundle = $reader.ReadToEnd() } finally { $reader.Dispose() }
-    if (!$bundle.Contains('https://13.232.160.232')) { throw 'AWS endpoint is missing from the compiled bundle.' }
+    if (!$bundle.Contains($expectedOrigin)) { throw 'Configured backend origin is missing from the compiled bundle.' }
     if ($bundle.Contains('http://10.0.2.2:8000')) { throw 'Unexpected old development backend in the compiled bundle.' }
     $abis = $zip.Entries | Where-Object FullName -Match '^lib/[^/]+/' | ForEach-Object { $_.FullName.Split('/')[1] } | Sort-Object -Unique
 } finally { $zip.Dispose() }
 $hash = (Get-FileHash -LiteralPath $ApkPath -Algorithm SHA256).Hash.ToLowerInvariant()
-$output = @('PASS: signed standalone APK, AWS endpoint embedded, cleartext disabled, foreground location only', "SHA256: $hash", "ABIs: $($abis -join ', ')", '', 'SIGNATURE')
+$output = @('PASS: signed standalone APK, backend endpoint embedded, cleartext disabled, foreground location only', "Backend: $expectedOrigin", "SHA256: $hash", "ABIs: $($abis -join ', ')", '', 'SIGNATURE')
 $output += $signature
 $output += @('', 'PACKAGE')
 $output += $badging

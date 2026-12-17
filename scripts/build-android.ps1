@@ -9,8 +9,12 @@ $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $mobileRoot = Join-Path $projectRoot 'apps/mobile'
 $privateRoot = Join-Path $projectRoot '.deployment'
 $artifactRoot = Join-Path $projectRoot 'artifacts/android'
-if (!(Test-Path -LiteralPath (Join-Path $JdkPath 'bin/java.exe'))) { throw 'Set JAVA_HOME or -JdkPath to a JDK compatible with the generated Gradle version.' }
+foreach ($tool in @('java.exe','javac.exe','jlink.exe','keytool.exe')) {
+    if (!(Test-Path -LiteralPath (Join-Path $JdkPath "bin/$tool"))) { throw "Set JAVA_HOME or -JdkPath to a complete compatible JDK; missing $tool." }
+}
 if (!(Test-Path -LiteralPath $SdkPath)) { throw 'Set ANDROID_HOME or -SdkPath to the Android SDK.' }
+if (!(Test-Path -LiteralPath (Join-Path $SdkPath 'cmake/3.31.6/bin/ninja.exe'))) { throw 'Install CMake 3.31.6 in Android Studio > SDK Tools > Show Package Details before building on Windows.' }
+if ((Get-ItemPropertyValue 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' LongPathsEnabled -ErrorAction SilentlyContinue) -ne 1) { throw 'Windows long paths must be enabled for the Android native toolchain; see docs/ANDROID_APK.md.' }
 $origin = [Uri]$BackendUrl
 if ($origin.Scheme -ne 'https' -or $origin.AbsolutePath -ne '/' -or $origin.Query -or $origin.UserInfo) { throw 'An HTTPS backend origin is required.' }
 New-Item -ItemType Directory -Force $privateRoot,$artifactRoot | Out-Null

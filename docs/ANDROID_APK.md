@@ -1,0 +1,34 @@
+# Standalone Android APK
+
+This release targets the deployed hackathon backend at **https://13.232.160.232**, with WSS derived from the same origin. No Expo Go or Metro server is needed. The IP can change after EC2 stop/start; confirm deployment status before rebuilding or testing.
+
+## Build and verify on Windows
+
+Use PowerShell 7, Node/npm, a complete Gradle-compatible JDK 21 including `javac` and `jlink`, and the existing Android SDK. IDE-bundled runtimes can lack `jlink`; the script rejects them early. This computer has a portable, SHA-256-verified Amazon Corretto 21 in the ignored build-tools directory. In Android Studio's SDK Tools tab, enable Show Package Details and install **CMake 3.31.6**. Windows long paths must already be enabled. See [Expo's Windows native-build guidance](https://docs.expo.dev/troubleshooting/windows-long-paths/). The script checks these requirements before starting.
+
+From the repository root:
+
+```powershell
+npm ci --prefix apps/mobile
+$jdkRoot = (Resolve-Path '.deployment/android-tools/jdk21/jdk21.0.13_1').Path
+.\scripts\build-android.ps1 -JdkPath $jdkRoot -SdkPath 'C:\Users\CS\AppData\Local\Android\Sdk'
+.\scripts\verify-android.ps1 -JdkPath $jdkRoot -SdkPath 'C:\Users\CS\AppData\Local\Android\Sdk'
+```
+
+The build generates native files using Expo config plugins, selects CMake 3.31.6 only for this local Windows invocation, assembles a release with an embedded Hermes bundle and copies it to `artifacts/android/FogRadar-0.1.1.apk`. Add `-Diagnostic` for Gradle diagnostics. Official dependencies and missing supported SDK components may require downloads. A failed build exits with an error; it must not be reported as a completed APK.
+
+If the EC2 IP changes, first restore trusted HTTPS/WSS at the new origin, then pass the same `-BackendUrl https://NEW_IP` to both scripts. The setup screen also permits a different trusted HTTPS origin without rebuilding.
+
+Verification checks the release signer, Android manifest, non-debuggable flag, disabled cleartext traffic, absence of background location/service permissions, embedded AWS origin and JavaScript bundle, native ABIs, and SHA-256. Its report is `artifacts/android/apk-verification.txt`; the checksum is also in `SHA256SUMS.txt`.
+
+## Signing and updates
+
+The first local build creates `.deployment/fogradar-release.keystore` and `.deployment/android-signing.local.json`, restricted to the current Windows operator. Subsequent builds reuse them. Keep an encrypted private backup outside Git; losing the key means an existing installation cannot receive an in-place update signed with a new key. Do not share `.deployment`, include it in an archive, copy it to AWS, or put passwords in public environment variables.
+
+`org.fogradar.mobile`, version `0.1.1`, versionCode `2`. Build scripts and config plugins are tracked; generated native projects, signing material, Gradle caches, APKs and verification artifacts are ignored. EAS preview remains an optional APK build path with the AWS origin and HTTPS policy, but cloud builds require Expo authentication and were not used for this local release.
+
+## Installation and testing
+
+Follow the [two-phone procedure](TWO_PHONE_TEST.md). USB file transfer avoids publishing an unauthenticated download endpoint on EC2. Both phones can use different networks, but must remain foreground, grant precise location and have valid fresh GPS/speed fixes. Deterministic hazards use the separate synthetic simulator; do not stage road hazards with real vehicles.
+
+The current build/verification result is recorded in [test results](TEST_RESULTS.md). A successfully assembled and inspected APK does not by itself prove physical-phone GPS, permission or lifecycle behavior.

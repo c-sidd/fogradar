@@ -17,7 +17,7 @@ Alternatively, create a development build using `npx eas-cli@latest build --plat
 
 ## Connect to the backend
 Start the root Docker stack: `docker compose up --build -d`.
-- Android emulator: `http://10.0.2.2:8000` (the default development address).
+- Android emulator: `http://10.0.2.2:8000` (enter it for local development; the release default is AWS HTTPS).
 - USB phone: `adb reverse tcp:8000 tcp:8000`, then enter `http://127.0.0.1:8000` in setup. With multiple phones, use `adb -s SERIAL reverse tcp:8000 tcp:8000` for each device.
 - Remote backend: HTTPS with WSS support, reachable from the device. Local Docker ports deliberately bind only to loopback; the laptop's LAN IP alone will not expose this stack.
 
@@ -41,6 +41,9 @@ npx expo export --platform android
 To test the **actual mobile controller/API/socket code** against the backend, temporarily set `FOGRADAR_ALLOW_SIMULATION=true` for the backend, recreate it, then `npm run test:backend`. This test injects synthetic GPS providers into two isolated simulation sessions. It does not test Android GPS hardware. Disable backend simulation afterward.
 
 See [verification](../../docs/TEST_RESULTS.md) and [protocol](../../docs/API_PROTOCOL.md). A two-phone controlled demonstration, native APK build and runtime permission/background tests on real Android hardware remain required before claiming device readiness.
+
+## Standalone Android release
+Use the root [APK build and verification scripts](../../docs/ANDROID_APK.md) and [two-phone testing guide](../../docs/TWO_PHONE_TEST.md). They generate a privately signed release containing the AWS HTTPS default, without a Metro dependency. APKs and signing material stay outside Git. Actual build/package and phone-test status is recorded in the verification report.
 
 ## AWS hackathon endpoint
 Use **https://13.232.160.232** in Backend address (or EXPO_PUBLIC_API_URL). The public IP certificate is trusted; do not use the AWS DNS hostname or bypass TLS checks. Normal live-session authentication is enabled after trust verification. Simulation is separately available for synthetic demos. Exact mobile networking code passed against this endpoint with synthetic GPS; Android hardware testing is not claimed. Endpoint IP can change after EC2 stop/start.
