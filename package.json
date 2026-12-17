@@ -1,0 +1,1 @@
+{"name":"fogradar","private":true,"scripts":{"mobile":"npm --prefix apps/mobile start","mobile:check":"npm --prefix apps/mobile run check","mobile:test":"npm --prefix apps/mobile test"}}

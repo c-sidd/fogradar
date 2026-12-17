@@ -1,2 +1,2 @@
 # Third-party notices
-Dependencies retain their respective licenses. No external source code or datasets have been copied into the project. FastAPI, Pydantic, redis-py, Uvicorn, pytest and test tools are installed as dependencies. Review licenses and pin deployment images before public submission.
+Dependencies retain their respective licenses. The mobile scaffold and default assets originate from the official Expo blank TypeScript SDK 58 template (MIT); its license is preserved in apps/mobile/LICENSE. No external datasets have been copied. FastAPI, Pydantic, redis-py, Uvicorn, pytest and test tools are installed as dependencies. Review licenses and pin deployment images before public submission.
