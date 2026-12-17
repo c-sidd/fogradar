@@ -3,7 +3,7 @@ Profile `fogradar`, region `ap-south-1`, IAM user `fogradar-developer`. STS veri
 
 Non-mutating EC2 dry runs returned DryRunOperation for RunInstances (t3.micro / encrypted 12 GB gp3), CreateSecurityGroup and CreateKeyPair. Canonical Ubuntu 24.04 LTS AMI discovered via EC2 DescribeImages: ami-07a348a62693d5f3f (December 11 release), owner 099720109477. Existing default VPC and public subnet have an active Internet Gateway route. Existing instances: none. Existing unrelated groups/key pairs will not be modified.
 
-IAM policy/profile discovery and simulation, SSM discovery/parameters and CloudFormation access were denied. Logs and CloudWatch read access worked. Pricing API denied. Use direct EC2, restricted SSH and Docker Compose; no IAM privilege changes or copied AWS keys. Continuous instance-side CloudWatch requires an administrator-provided role/profile; policy is in infrastructure/aws/cloudwatch-instance-policy.json. Local-profile forwarding can verify AWS metric ingestion without putting keys on EC2, but is not autonomous host monitoring.
+IAM policy/profile discovery and simulation, SSM discovery/parameters and CloudFormation access were denied. Logs and CloudWatch read access worked. Pricing API denied. Use direct EC2, restricted SSH and Docker Compose; no IAM privilege changes or copied AWS keys. User selected Docker logs, Docker stats and basic EC2 CloudWatch metrics. No instance role/profile, agent, SSM, custom metrics, dashboard or alarms will be provisioned. No broader permissions requested.
 
 ## Estimate before provisioning
 Planning list-price assumptions (not a quote; no free tier/credits assumed):

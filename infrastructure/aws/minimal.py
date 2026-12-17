@@ -1,8 +1,11 @@
 """Direct EC2-only Ubuntu hackathon deployment. AWS keys stay on the operator machine."""
 
 import argparse
+import base64
+import hashlib
 import json
 import re
+import subprocess
 import time
 from pathlib import Path
 
@@ -195,14 +198,39 @@ def hostkey():
         "Output", ""
     )
     match = re.search(r"^ssh-ed25519 [A-Za-z0-9+/=]+(?: .*)?$", output, re.MULTILINE)
-    if not match:
-        raise RuntimeError(
-            "SSH public host key not yet in EC2 console output; retry after boot"
+    if match:
+        key = " ".join(match.group().split()[:2])
+    else:
+        fingerprint = re.search(
+            r"Generating public/private ed25519 key pair.*?(SHA256:[A-Za-z0-9+/]+)",
+            output,
+            re.DOTALL,
         )
-    (ROOT / ".deployment/known_hosts").write_text(
-        state["public_ip"] + " " + " ".join(match.group().split()[:2]) + "\n"
-    )
-    print("Trusted SSH host key obtained through authenticated EC2 console output")
+        if not fingerprint:
+            raise RuntimeError(
+                "Host-key fingerprint not yet available in EC2 console; retry after boot"
+            )
+        scan = subprocess.run(
+            ["ssh-keyscan", "-T", "10", "-t", "ed25519", state["public_ip"]],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        fields = next(
+            line.split()
+            for line in scan.stdout.splitlines()
+            if not line.startswith("#")
+        )
+        actual = "SHA256:" + base64.b64encode(
+            hashlib.sha256(base64.b64decode(fields[2])).digest()
+        ).decode().rstrip("=")
+        if actual != fingerprint.group(1):
+            raise RuntimeError(
+                "SSH host key does not match the authenticated EC2 console fingerprint"
+            )
+        key = fields[1] + " " + fields[2]
+    (ROOT / ".deployment/known_hosts").write_text(state["public_ip"] + " " + key + "\n")
+    print("Trusted SSH host key matched authenticated EC2 console output")
 
 
 def cleanup():

@@ -1,0 +1,36 @@
+{
+  "profile": "fogradar",
+  "region": "ap-south-1",
+  "name": "fogradar-hackathon",
+  "ami_id": "ami-07a348a62693d5f3f",
+  "vpc_id": "vpc-0ac6921327d4bbb6f",
+  "subnet_id": "subnet-07accdd221f00879d",
+  "key_pair_id": "key-08dc4b6f9d9d2f0a3",
+  "key_name": "fogradar-hackathon",
+  "key_path": ".deployment/fogradar-hackathon.pem",
+  "security_group_id": "sg-035ea928a5be4f98d",
+  "instance_id": "i-0f9641d847a7dce48",
+  "state": "running",
+  "public_ip": "13.232.160.232",
+  "public_dns": "ec2-13-232-160-232.ap-south-1.compute.amazonaws.com",
+  "volume_ids": [
+    "vol-098ab3965af9da61d"
+  ],
+  "instance_type": "t3.micro",
+  "os": "Ubuntu 24.04 LTS",
+  "root_volume_gb": 12,
+  "encrypted": true,
+  "ssh": "Only the operator IPv4 /32",
+  "public_tcp_ports": [
+    80,
+    443
+  ],
+  "redis_public": false,
+  "iam_resources_created": false,
+  "route53_created": false,
+  "nat_gateway_created": false,
+  "load_balancer_created": false,
+  "elastic_ip_created": false,
+  "ssm": "Unavailable; no instance profile",
+  "monitoring": "Docker logs/stats and basic EC2 CloudWatch only"
+}
