@@ -6,3 +6,5 @@ Implemented in staged commits: monorepo/docs; FastAPI and Redis sessions; authen
 Codex assisted with the Android-first Expo app: setup UI, modular GPS/REST/WebSocket services, session lifecycle, radar rendering, tests and documentation. The official Expo SDK 58 template and default assets are attributed in THIRD_PARTY_NOTICES.md. Synthetic GPS integration checks must not be represented as phone tests.
 
 Codex assisted with configurable hazard heuristics, bounded motion history, WebSocket notification cooldown, mobile hazard rendering, isolated simulation CLI/console, synthetic scenarios and tests. No real-road, physical-device or certified-safety performance claims were made.
+
+Codex assisted with EC2/SSM CloudFormation, Caddy HTTPS/WSS configuration, aggregate CloudWatch monitoring, deployment tooling and TLS/mobile network checks. Local TLS verification must not be represented as an actual AWS deployment or phone test; AWS credentials/domain were unavailable during this stage.

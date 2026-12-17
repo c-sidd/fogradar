@@ -38,7 +38,12 @@ async function run() {
       ),
   );
   try {
-    for (const controller of controllers) await controller.start(setup, true);
+    const origin = new URL(baseUrl);
+    const loopbackHttp =
+      origin.protocol === 'http:' &&
+      ['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname);
+    for (const controller of controllers)
+      await controller.start(setup, loopbackHttp);
     const deadline = Date.now() + 6000;
     while (!controllers.every((c) => c.state.snapshot?.vehicles.length === 1)) {
       if (controllers.some((c) => c.state.phase === 'idle'))

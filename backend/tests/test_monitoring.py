@@ -39,3 +39,9 @@ def test_browser_socket_origin_policy(client):
         "/ws/v1/vehicles", headers={"origin": "https://demo.example"}
     ) as ws:
         start(ws, session)
+
+
+def test_native_android_same_origin_without_manual_allowlist(client):
+    session = create(client)
+    with client.websocket_connect("/ws/v1/vehicles", headers={"origin": "http://testserver"}) as ws:
+        start(ws, session)

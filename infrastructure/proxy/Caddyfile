@@ -1,0 +1,17 @@
+{
+    admin off
+    servers {
+        protocols h1 h2
+    }
+}
+{$FOGRADAR_DOMAIN} {
+    header {
+        Strict-Transport-Security "max-age=86400"
+        X-Content-Type-Options nosniff
+        -Server
+    }
+    request_body {
+        max_size 8KB
+    }
+    reverse_proxy backend:8000
+}

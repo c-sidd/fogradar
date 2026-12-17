@@ -57,3 +57,16 @@ These are functional synthetic checks, not road trials, performance targets, gen
 Final cleanup: simulation GEO index count was 0, and backend config confirmed simulation_enabled=false. The mobile runtime schema accepted all seven captured server snapshots. Console JavaScript passed `node --check`. Docker Compose supports the optional root `.env` for hazard settings; configuration validation passed.
 
 Deployment stage 1: 45 backend tests passed locally, including aggregate CloudWatch EMF structure/reset/privacy and browser WebSocket Origin admission. Targeted monitoring tests passed again after naming rejected-message counts accurately. CloudWatch delivery and public HTTPS/WSS have not yet been tested; AWS access and a DNS hostname are not configured.
+
+## EC2 deployment preparation and TLS verification — December 17, 2026
+**Not deployed to AWS.** boto3 reported no configured profiles/credentials. `deploy.py status` stopped with `Unable to locate credentials`. No AWS account or controlled DNS hostname was supplied; no EC2, IAM, S3, Route53 or CloudWatch resources were provisioned. AWS Core was offered as an alternative connection path, but no connection was confirmed.
+
+Verified locally:
+- 49 Python tests passed: 46 backend tests and 3 deployment guard/subnet tests. WebSocket origin tests cover cross-site rejection, explicit allowlisting and Android same-origin admission.
+- CloudFormation passed cfn-lint 1.63.0. Both Compose files validated. Caddy 2.11 configuration validated. Final host scripts passed Bash syntax checks. These checks do not prove successful EC2 bootstrap.
+- Isolated Docker stack with production Caddyfile: exact mobile controller/REST/WebSocket code discovered two synthetic participants over `https://localhost:8443` / WSS, with certificate verification enabled and only the generated local CA added to that test process.
+- Additional certificate-checked Python smoke test sent the Origin header used by Android and discovered the same two participants. Synthetic sessions were cleaned up. No public/phone certificate trust is inferred from the local CA test.
+- Aggregate EMF file contained accepted telemetry and positive readiness, with no coordinate/token/session fields. Delivery to CloudWatch, host agent collection and alarm/dashboard behavior on AWS remain unverified.
+- Mobile TypeScript and lint checks passed; 12 mobile tests passed. No emulator/phone, public EC2 endpoint, public ACME certificate, AWS metric ingestion or real mobile-device connection was tested.
+
+The production helper can verify recent CloudWatch readiness/accepted telemetry and application logs after an authenticated release. Deployment docs provide provision, DNS, release, certificate-checked HTTPS/WSS/mobile tests, monitoring checks and teardown commands. Existing performance and certified-safety limitations remain.

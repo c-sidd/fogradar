@@ -26,3 +26,6 @@ See [mobile setup](apps/mobile/README.md) for development builds, device network
 
 ## Safe hazard simulation
 See [simulator CLI and local console](apps/simulator/README.md) and [hazard rules](docs/HAZARD_ENGINE.md). All scenario traffic is synthetic and isolated from live sessions.
+
+## EC2 deployment
+[Deployment configuration and verification](infrastructure/aws/README.md) are prepared and locally TLS-tested. Public AWS deployment is blocked until an authenticated AWS account/profile and a controlled DNS hostname are supplied.

@@ -3,14 +3,18 @@
 import argparse
 import asyncio
 import json
+import ssl
 from datetime import UTC, datetime
 
 import httpx
 from websockets.asyncio.client import connect
 
 
-async def run(base_url: str):
-    async with httpx.AsyncClient(base_url=base_url, timeout=10) as client:
+async def run(base_url: str, ca_file: str | None = None, require_https: bool = False):
+    if require_https and not base_url.startswith("https://"):
+        raise ValueError("HTTPS is required for deployment verification")
+    tls = ssl.create_default_context(cafile=ca_file)
+    async with httpx.AsyncClient(base_url=base_url, timeout=10, verify=tls) as client:
         response = await client.get("/api/v1/config")
         response.raise_for_status()
         if not response.json()["simulation_enabled"]:
@@ -29,8 +33,16 @@ async def run(base_url: str):
                 "http://", "ws://", 1
             )
             async with (
-                connect(ws_url + "/ws/v1/vehicles") as a,
-                connect(ws_url + "/ws/v1/vehicles") as b,
+                connect(
+                    ws_url + "/ws/v1/vehicles",
+                    ssl=tls if ws_url.startswith("wss:") else None,
+                    origin=base_url,
+                ) as a,
+                connect(
+                    ws_url + "/ws/v1/vehicles",
+                    ssl=tls if ws_url.startswith("wss:") else None,
+                    origin=base_url,
+                ) as b,
             ):
                 for socket, session, latitude in zip(
                     (a, b), sessions, (28.6692, 28.6702)
@@ -85,4 +97,9 @@ async def run(base_url: str):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", default="http://localhost:8000")
-    asyncio.run(run(parser.parse_args().base_url.rstrip("/")))
+    parser.add_argument(
+        "--ca", help="Local test CA only; public deployments use the system trust store"
+    )
+    parser.add_argument("--require-https", action="store_true")
+    args = parser.parse_args()
+    asyncio.run(run(args.base_url.rstrip("/"), args.ca, args.require_https))

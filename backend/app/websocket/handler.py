@@ -33,7 +33,10 @@ async def vehicle_socket(ws: WebSocket):
     state = ws.app.state
     settings = state.settings
     origin = ws.headers.get("origin")
-    if origin and origin not in settings.allowed_ws_origins:
+    # React Native Android emits the HTTP(S) origin corresponding to its WS URL.
+    scheme = "https" if ws.url.scheme == "wss" else "http"
+    same_origin = f"{scheme}://{ws.url.netloc}"
+    if origin and origin != same_origin and origin not in settings.allowed_ws_origins:
         await ws.close(code=1008)
         return
     await ws.accept()

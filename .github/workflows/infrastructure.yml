@@ -1,0 +1,18 @@
+name: Infrastructure checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r infrastructure/aws/requirements.txt pytest ruff
+      - run: cfn-lint -t infrastructure/aws/stack.json
+      - run: pytest infrastructure/aws/test_deploy.py -q
+      - run: ruff check infrastructure/aws
+      - run: ruff format --check infrastructure/aws
+      - run: bash -n infrastructure/aws/bootstrap.sh && bash -n infrastructure/aws/configure.sh
