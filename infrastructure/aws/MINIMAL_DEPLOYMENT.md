@@ -64,3 +64,20 @@ aws ec2 delete-security-group --profile fogradar --region ap-south-1 --group-id 
 aws ec2 delete-key-pair --profile fogradar --region ap-south-1 --key-pair-id KEY_PAIR_ID
 ```
 Verify the listed root volume is gone. Do not delete an unrelated volume. Stopping the instance alone retains EBS charges. See [preflight/costs](../../docs/AWS_PREFLIGHT.md).
+
+## Current verified state
+Public endpoint https://13.232.160.232 is trusted with normal system CA stores. Certificate issuer Let's Encrypt YE2, IP SAN 13.232.160.232, expiry December 24, 2026 01:12 UTC; Caddy renewal is configured but a future renewal has not yet been observed. The `default_sni` setting is required for numeric-IP clients that do not send SNI.
+
+All deployment telemetry tests were synthetic. After HTTPS/WSS trust was verified, `FOGRADAR_SIMULATION_ONLY=false` was applied to `/opt/fogradar/.env` and the backend recreated. Default live-session authentication passed with no location message transmitted. Simulation remains enabled as a separate namespace for controlled demos. To repeat the transition after a new deployment, first complete trusted TLS tests, then change this value and run Compose `up -d backend`. Do not send GPS while certificate trust is unresolved.
+
+The app can use https://13.232.160.232 in session setup, or set `EXPO_PUBLIC_API_URL` to that origin before starting/rebuilding Expo. Do not use the AWS DNS hostname for HTTPS because it is not on the IP certificate. Physical Android hardware/GPS testing is still pending.
+
+Exact manual cleanup IDs, if needed:
+```powershell
+aws ec2 terminate-instances --profile fogradar --region ap-south-1 --instance-ids i-0f9641d847a7dce48
+aws ec2 wait instance-terminated --profile fogradar --region ap-south-1 --instance-ids i-0f9641d847a7dce48
+aws ec2 delete-security-group --profile fogradar --region ap-south-1 --group-id sg-035ea928a5be4f98d
+aws ec2 delete-key-pair --profile fogradar --region ap-south-1 --key-pair-id key-08dc4b6f9d9d2f0a3
+aws ec2 describe-volumes --profile fogradar --region ap-south-1 --volume-ids vol-098ab3965af9da61d
+```
+The last command should report the deleted volume is not found after termination. Do not manually delete any different volume. Cleanup permissions were verified using dry runs; resources are currently running and were not actually terminated.

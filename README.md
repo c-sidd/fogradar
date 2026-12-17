@@ -1,7 +1,7 @@
 # FogRadar â€” See beyond the fog
 Winter Hacks 2026 cooperative smartphone road-awareness prototype.
 
-Participating phones share location and movement through an AWS-hosted backend. Nearby participants appear on a driver-centred radar. The backend implements expiring sessions, validated WebSocket telemetry and Redis-backed nearby discovery. The Android-first Expo app implements session setup, foreground GPS and a connected live radar. A configurable hazard engine and isolated seven-scenario simulator are implemented. AWS deployment is pending.
+Participating phones share location and movement through an AWS-hosted backend. Nearby participants appear on a driver-centred radar. The backend implements expiring sessions, validated WebSocket telemetry and Redis-backed nearby discovery. The Android-first Expo app implements session setup, foreground GPS and a connected live radar. A configurable hazard engine and isolated seven-scenario simulator are implemented. The backend is deployed on a single AWS EC2 t3.micro with trusted HTTPS/WSS.
 
 ## Layout
 - `apps/mobile/`: planned Android-first Expo/TypeScript application.
@@ -28,4 +28,4 @@ See [mobile setup](apps/mobile/README.md) for development builds, device network
 See [simulator CLI and local console](apps/simulator/README.md) and [hazard rules](docs/HAZARD_ENGINE.md). All scenario traffic is synthetic and isolated from live sessions.
 
 ## EC2 deployment
-[Deployment configuration and verification](infrastructure/aws/README.md) are prepared and locally TLS-tested. Public AWS deployment is blocked until an authenticated AWS account/profile and a controlled DNS hostname are supplied.
+Running at **https://13.232.160.232** with public IP TLS and WSS. [Deployment, monitoring and cleanup](infrastructure/aws/README.md); [actual AWS verification](docs/AWS_DEPLOYMENT_VERIFICATION.md). Mobile networking and synthetic scenarios passed over AWS; physical-phone testing remains pending.

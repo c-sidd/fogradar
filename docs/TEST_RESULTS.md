@@ -70,3 +70,6 @@ Verified locally:
 - Mobile TypeScript and lint checks passed; 12 mobile tests passed. No emulator/phone, public EC2 endpoint, public ACME certificate, AWS metric ingestion or real mobile-device connection was tested.
 
 The production helper can verify recent CloudWatch readiness/accepted telemetry and application logs after an authenticated release. Deployment docs provide provision, DNS, release, certificate-checked HTTPS/WSS/mobile tests, monitoring checks and teardown commands. Existing performance and certified-safety limitations remain.
+
+## Actual AWS deployment (supersedes earlier access blocker)
+December 17, 2026: deployed Ubuntu 24.04 t3.micro in ap-south-1 via the configured fogradar profile. Public trusted HTTPS/WSS, exact mobile networking code and all seven synthetic scenarios passed. Basic EC2 CloudWatch datapoints and security/cleanup permissions verified; Docker logs/stats used as agreed. 50 local Python tests passed. See [AWS verification](AWS_DEPLOYMENT_VERIFICATION.md) for exact evidence, limitations and results. No real GPS, physical-phone, road or load-validation results claimed.

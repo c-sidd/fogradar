@@ -8,3 +8,5 @@ Codex assisted with the Android-first Expo app: setup UI, modular GPS/REST/WebSo
 Codex assisted with configurable hazard heuristics, bounded motion history, WebSocket notification cooldown, mobile hazard rendering, isolated simulation CLI/console, synthetic scenarios and tests. No real-road, physical-device or certified-safety performance claims were made.
 
 Codex assisted with EC2/SSM CloudFormation, Caddy HTTPS/WSS configuration, aggregate CloudWatch monitoring, deployment tooling and TLS/mobile network checks. Local TLS verification must not be represented as an actual AWS deployment or phone test; AWS credentials/domain were unavailable during this stage.
+
+Codex deployed the committed backend on the user-authorized local AWS profile (no keys requested or copied): Ubuntu 24.04 t3.micro, restricted SSH, public IP TLS, synthetic HTTPS/WSS and mobile-code validation, resource inventory and cleanup guidance. IAM/SSM were unavailable; per user instruction only Docker logs/stats and basic EC2 CloudWatch monitoring were used. No unnecessary paid network/IAM/monitoring services were created.

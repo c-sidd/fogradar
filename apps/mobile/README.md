@@ -41,3 +41,6 @@ npx expo export --platform android
 To test the **actual mobile controller/API/socket code** against the backend, temporarily set `FOGRADAR_ALLOW_SIMULATION=true` for the backend, recreate it, then `npm run test:backend`. This test injects synthetic GPS providers into two isolated simulation sessions. It does not test Android GPS hardware. Disable backend simulation afterward.
 
 See [verification](../../docs/TEST_RESULTS.md) and [protocol](../../docs/API_PROTOCOL.md). A two-phone controlled demonstration, native APK build and runtime permission/background tests on real Android hardware remain required before claiming device readiness.
+
+## AWS hackathon endpoint
+Use **https://13.232.160.232** in Backend address (or EXPO_PUBLIC_API_URL). The public IP certificate is trusted; do not use the AWS DNS hostname or bypass TLS checks. Normal live-session authentication is enabled after trust verification. Simulation is separately available for synthetic demos. Exact mobile networking code passed against this endpoint with synthetic GPS; Android hardware testing is not claimed. Endpoint IP can change after EC2 stop/start.

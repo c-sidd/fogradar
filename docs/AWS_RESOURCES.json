@@ -32,5 +32,33 @@
   "load_balancer_created": false,
   "elastic_ip_created": false,
   "ssm": "Unavailable; no instance profile",
-  "monitoring": "Docker logs/stats and basic EC2 CloudWatch only"
+  "monitoring": "Docker logs/stats and basic EC2 CloudWatch only",
+  "https_endpoint": "https://13.232.160.232",
+  "websocket_endpoint": "wss://13.232.160.232/ws/v1/vehicles",
+  "deployed_commit": "0ebe9b261e1df124e497ab30c69d164400c72a49",
+  "tls_issuer": "Let's Encrypt YE2",
+  "tls_not_after": "Dec 24 01:12:00 2026 GMT",
+  "tls_ip_san": "13.232.160.232",
+  "simulation_enabled": true,
+  "simulation_only": false,
+  "cloudwatch": "Verified basic AWS/EC2 CPU, network and credit datapoints; no agent/custom metrics",
+  "cleanup_permissions": "TerminateInstances, DeleteSecurityGroup and DeleteKeyPair dry runs succeeded",
+  "network_interface_id": "eni-029a574dc4b967d00",
+  "network_interface_delete_on_termination": true,
+  "availability_zone": "ap-south-1a",
+  "credit_mode": "standard",
+  "created_resources": {
+    "instance": "i-0f9641d847a7dce48",
+    "ebs_volume": "vol-098ab3965af9da61d",
+    "network_interface": "eni-029a574dc4b967d00",
+    "security_group": "sg-035ea928a5be4f98d",
+    "key_pair": "key-08dc4b6f9d9d2f0a3",
+    "automatic_public_ipv4": "13.232.160.232"
+  },
+  "reused_resources": {
+    "vpc": "vpc-0ac6921327d4bbb6f",
+    "subnet": "subnet-07accdd221f00879d",
+    "internet_gateway": "igw-02c645f35fbf19614",
+    "canonical_ubuntu_ami": "ami-07a348a62693d5f3f"
+  }
 }

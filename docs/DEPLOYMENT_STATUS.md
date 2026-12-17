@@ -1,10 +1,8 @@
 # Deployment status
-Status: **blocked before AWS provisioning**.
+**Running on AWS EC2:** https://13.232.160.232 . WebSocket endpoint: wss://13.232.160.232/ws/v1/vehicles .
 
-Required inputs: an authenticated AWS profile/account (or confirmed AWS Core connection) and a DNS hostname under the team's control. Defaults prepared: ap-south-1, t3.small, one EC2 instance. Optional: Route53 hosted-zone ID; otherwise DNS A-record setup is manual. No keys should be pasted into chat.
+One t3.micro, Ubuntu 24.04 LTS, encrypted 12 GB gp3, automatic public IPv4, Docker Compose. Publicly trusted Let's Encrypt IP certificate and no-SNI handling verified. Both Python and exact mobile networking code passed public HTTPS/WSS discovery using synthetic GPS. All seven hazard scenarios passed. Normal live-session authentication was enabled only after public TLS trust, with no real telemetry used in tests.
 
-Prepared and locally validated: aggregate CloudWatch EMF metrics, EC2/SSM CloudFormation, IAM instance role, private temporary source bucket, Caddy HTTPS/WSS, application/host monitoring configuration, dashboard/alarms, release/teardown tooling and mobile networking verification. See [operator instructions](../infrastructure/aws/README.md) and [actual test results](TEST_RESULTS.md).
+Monitoring: Docker logs/stats and verified basic EC2 CloudWatch CPU/network/credit datapoints. No CloudWatch Agent, SSM, IAM role/profile or broader permissions. No Route53, NAT, load balancer, Elastic IP, custom metrics/alarms/dashboard or source bucket.
 
-Not yet verified: real AWS resource creation, AL2023 bootstrap, public DNS/ACME certificate, public endpoint, CloudWatch ingestion or physical-device connection. No public endpoint exists to share. Local TLS validation is not an AWS deployment.
-
-Once credentials and hostname are supplied, continue the authorized deployment: provision; resolve DNS; release temporarily with isolated simulation enabled; verify HTTPS/WSS and exact mobile code; verify fresh CloudWatch metrics/logs; disable simulation; record actual endpoint and evidence; commit that deployment stage.
+See [resource inventory](AWS_RESOURCES.json), [actual verification](AWS_DEPLOYMENT_VERIFICATION.md), [cost estimate](AWS_PREFLIGHT.md) and [cleanup/operations](../infrastructure/aws/MINIMAL_DEPLOYMENT.md). The instance remains running for the hackathon; termination/cleanup has not been performed. Public IP may change if stopped/restarted. Phone hardware and production/load/certified-safety validation remain pending.
