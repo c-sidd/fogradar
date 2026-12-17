@@ -1,0 +1,2 @@
+# Hackathon constraints
+User-supplied brief: Winter Hacks 2026, December 17–20 IST, WeMakeDevs with AWS Builder Center. Original event-time development, meaningful AWS usage, public repository, disclosed AI assistance, attributed external resources, write-up and YouTube demo under three minutes. Verify current official rules before submission: https://www.wemakedevs.org/aws/winter/rules . Eligibility and student verification remain the team's responsibility.
