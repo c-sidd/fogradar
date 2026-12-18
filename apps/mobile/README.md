@@ -40,7 +40,7 @@ npx expo export --platform android
 ```
 To test the **actual mobile controller/API/socket code** against the backend, temporarily set `FOGRADAR_ALLOW_SIMULATION=true` for the backend, recreate it, then `npm run test:backend`. This test injects synthetic GPS providers into two isolated simulation sessions. It does not test Android GPS hardware. Disable backend simulation afterward.
 
-See [verification](../../docs/TEST_RESULTS.md) and [protocol](../../docs/API_PROTOCOL.md). A two-phone controlled demonstration, native APK build and runtime permission/background tests on real Android hardware remain required before claiming device readiness.
+See [verification](../../docs/TEST_RESULTS.md) and [protocol](../../docs/API_PROTOCOL.md). The signed ARM64 APK has been assembled and inspected. A two-phone controlled demonstration and runtime permission/background tests on real Android hardware remain required before claiming device readiness.
 
 ## Standalone Android release
 Use the root [APK build and verification scripts](../../docs/ANDROID_APK.md) and [two-phone testing guide](../../docs/TWO_PHONE_TEST.md). They generate a privately signed release containing the AWS HTTPS default, without a Metro dependency. APKs and signing material stay outside Git. Actual build/package and phone-test status is recorded in the verification report.

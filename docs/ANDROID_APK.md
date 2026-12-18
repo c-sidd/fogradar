@@ -2,6 +2,34 @@
 
 This release targets the deployed hackathon backend at **https://13.232.160.232**, with WSS derived from the same origin. No Expo Go or Metro server is needed. The IP can change after EC2 stop/start; confirm deployment status before rebuilding or testing.
 
+## Verified release — December 18, 2026
+
+[FogRadar-0.1.1.apk](../artifacts/android/FogRadar-0.1.1.apk) was assembled locally and passed the package verification script. The final cached assembly completed in 5m21s (37 executed tasks, 751 up-to-date), following the initial full native build and toolchain fixes.
+
+| Property | Actual result |
+|---|---|
+| Package / version | `org.fogradar.mobile` / `0.1.1`, versionCode `2` |
+| Size | 31,699,219 bytes (30.23 MiB) |
+| Architecture | `arm64-v8a` |
+| Android APIs | Minimum 24; target 36; compiled against 37 |
+| Backend | `https://13.232.160.232` / WSS; embedded in the standalone Hermes bundle |
+| Signing | One FogRadar RSA-2048 signer; APK v2 signature verified |
+| Flags | Non-debuggable; backup disabled; cleartext disabled |
+| Permissions | Coarse/fine foreground location, internet, and the app's signature-protected AndroidX receiver permission |
+| Excluded permissions | Background location/service, storage, overlay and vibration |
+| Packaging | 16 KiB ZIP-alignment check passed |
+
+APK SHA-256:
+```text
+ea2554deb06687194984b86d7fe38cfb0a677e71ec7c5bd066bde9c1a586f6d3
+```
+Signing certificate SHA-256:
+```text
+0bfb8c223c0f8f39a26c6a7ab2c1f961f37c3fd8675f5f92b5c50ca7d3d3e212
+```
+
+Full local evidence: [package report](../artifacts/android/apk-verification.txt), [checksum](../artifacts/android/SHA256SUMS.txt). The exact mobile controller/API/WebSocket code again discovered two isolated synthetic participants through AWS with normal TLS verification. Typecheck, lint and all 12 mobile tests passed. The temporary emulator did not complete a usable boot; the final ADB inventory had no attached device. APK installation, launch, permission dialogs and real GPS/two-phone discovery remain **unverified on hardware**. Follow the [two-phone test](TWO_PHONE_TEST.md) to complete those checks.
+
 ## Build and verify on Windows
 
 Use PowerShell 7, Node/npm, a complete Gradle-compatible JDK 21 including `javac` and `jlink`, and the existing Android SDK. IDE-bundled runtimes can lack `jlink`; the script rejects them early. This computer has a portable, SHA-256-verified Amazon Corretto 21 in the ignored build-tools directory. In Android Studio's SDK Tools tab, enable Show Package Details and install **CMake 3.31.6**. Windows long paths must already be enabled. See [Expo's Windows native-build guidance](https://docs.expo.dev/troubleshooting/windows-long-paths/). The script checks these requirements before starting.
