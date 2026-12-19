@@ -2,6 +2,16 @@
 
 This release targets the deployed hackathon backend at **https://13.232.160.232**, with WSS derived from the same origin. No Expo Go or Metro server is needed. The IP can change after EC2 stop/start; confirm deployment status before rebuilding or testing.
 
+## v0.1.3 street radar update
+
+The signed ARM64 release adds real streets and paths behind the live radar. Install it over the previous FogRadar APK. The package is `org.fogradar.mobile`, with versionCode 4 and minimum Android API 24. The signed file is 43,732,306 bytes, and its signing certificate matches the previous builds. [APK download](https://github.com/c-sidd/fogradar/releases/download/v0.1.3/FogRadar-0.1.3.apk) · [Release notes](https://github.com/c-sidd/fogradar/releases/tag/v0.1.3) · [Checksum file](https://github.com/c-sidd/fogradar/releases/download/v0.1.3/SHA256SUMS.txt)
+
+The APK passed signature, alignment, permission, AWS endpoint and embedded bundle verification. Package inspection confirmed the ARM64 MapLibre library, OpenFreeMap style address, numbered peer pins and zoom controls. See the [street map check](TWO_PHONE_TEST.md#street-map-check-v013) for the remaining physical-phone verification.
+
+```text
+SHA-256  bfe37a1489824678eb37ad66bd84944eb770e015d96ef49c01271c4135942c9b
+```
+
 ## v0.1.2 GPS startup update
 
 Install the signed ARM64 APK over v0.1.1. The package is `org.fogradar.mobile`, with versionCode 3 and minimum Android API 24. It uses the same signing certificate as v0.1.1. On the first run, grant location permission and tap **Start session** again. The radar distinguishes the phone's **GPS fix** from the backend's **Radar update**. [APK download](https://github.com/c-sidd/fogradar/releases/download/v0.1.2/FogRadar-0.1.2.apk) · [Release notes](https://github.com/c-sidd/fogradar/releases/tag/v0.1.2) · [Checksum file](https://github.com/c-sidd/fogradar/releases/download/v0.1.2/SHA256SUMS.txt)

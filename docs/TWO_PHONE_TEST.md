@@ -4,7 +4,7 @@ Use the same signed standalone APK on both Android phones. This is a controlled 
 ## Install
 The phone release targets **ARM64** for the current-generation Android phones you described. Confirm the actual minimum Android version and ABI in `docs/ANDROID_APK.md`; older 32-bit phones need a separately selected build architecture.
 
-1. On each phone, [download the signed APK from GitHub](https://github.com/c-sidd/fogradar/releases/download/v0.1.2/FogRadar-0.1.2.apk), then open it from **Files → Downloads**. Alternatively, transfer `artifacts/android/FogRadar-0.1.2.apk` from this computer by USB. If Android asks, allow that file manager to install this APK. You can revoke that permission afterward.
+1. On each phone, [download the signed APK from GitHub](https://github.com/c-sidd/fogradar/releases/download/v0.1.3/FogRadar-0.1.3.apk), then open it from **Files → Downloads**. Alternatively, transfer `artifacts/android/FogRadar-0.1.3.apk` from this computer by USB. If Android asks, allow that file manager to install this APK. You can revoke that permission afterward.
 2. Install **FogRadar**, not Expo Go. This release contains its JavaScript bundle and needs neither Metro, a USB cable, nor a shared Wi-Fi network while running. Both phones need working internet.
 3. If Android reports a conflicting existing package/signature, remove an older FogRadar test installation first, then install this APK. In-memory session state is discarded; no saved journeys are expected. Keep the same local signing key for future in-place updates.
 4. On each phone open [backend readiness](https://13.232.160.232/ready) in its browser. It should show `{"status":"ready"}` with no certificate warning. If trust fails, stop and report the error; do not bypass HTTPS.
@@ -21,9 +21,16 @@ The APK's checksum, signing-certificate fingerprint, supported Android/API versi
 
 ## GPS check with one phone
 
-Start one live session outdoors and keep FogRadar on screen. The circular radar shows your phone at its center. **GPS fix** should update as the phone receives locations, and **GPS uncertainty** should show a value in metres. **Radar update** shows the time of the latest backend snapshot. Walk a few metres on foot in a safe area if speed is initially unavailable. Once the GPS fix and speed are accepted, the live status should appear. Expect zero nearby participants with only one phone. Markers represent other participants, and the radar has no route or turn-by-turn directions.
+Start one live session outdoors and keep FogRadar on screen. The map or circular radar shows your phone at the center. **GPS fix** should update as the phone receives locations, and **GPS uncertainty** should show a value in metres. **Radar update** shows the latest backend snapshot time. Walk a few metres on foot in a safe area if speed is initially unavailable. Once the GPS fix and speed are accepted, the live status should appear. Expect zero nearby participants with only one phone.
 
 If the older v0.1.1 build shows **Session ended when the app left the foreground** during the permission prompt, give FogRadar precise location access in Android Settings first. Reopen FogRadar and start again with the app visible.
+
+## Street map check (v0.1.3)
+
+1. Start an Android live session. Wait for the first GPS fix and the street tiles. Check for mapped roads and paths, your center dot or heading arrow, and the dashed discovery boundary.
+2. Walk a short distance in a safe area. The map should move to keep your GPS marker centered. If your course is unavailable, the center marker remains a dot.
+3. With a second live phone, check that the numbered pin matches the participant in the list. Use **Zoom in** if a close participant overlaps your marker and **Fit range** to see the full configured radius. Pin placement is approximate and can sit beside a mapped street.
+4. Tap **Radar only** and confirm the session continues on the circular radar. Tap **Show streets** to reload the map. If the provider's tiles are unavailable, the circular radar appears automatically. Map tiles are requested from OpenFreeMap for the visible area.
 
 ## 1 — Discovery (required)
 Place the phones 20–50 m apart in a safe open location with good sky visibility; do not infer GPS lanes or exact short-range spacing. Allow time for GPS to settle.

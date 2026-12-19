@@ -2,15 +2,15 @@
 
 **See beyond the fog.** A Winter Hacks 2026 cooperative road-awareness prototype.
 
-FogRadar lets participating Android phones share fresh GPS and movement data through an AWS backend. A north-up radar shows nearby participants and highlights potential hazards estimated from their shared telemetry.
+FogRadar lets participating Android phones share fresh GPS and movement data through an AWS backend. A north-up street map follows your phone and shows nearby participants, the discovery range, and potential hazards estimated from shared telemetry.
 
 ## Download the Android demo
 
-**[Download FogRadar APK v0.1.2](https://github.com/c-sidd/fogradar/releases/download/v0.1.2/FogRadar-0.1.2.apk)**
+**[Download FogRadar APK v0.1.3](https://github.com/c-sidd/fogradar/releases/download/v0.1.3/FogRadar-0.1.3.apk)**
 
-[Release notes and checksum](https://github.com/c-sidd/fogradar/releases/tag/v0.1.2) · [One-phone and two-phone testing guide](docs/TWO_PHONE_TEST.md) · [APK verification record](docs/ANDROID_APK.md)
+[Release notes and checksum](https://github.com/c-sidd/fogradar/releases/tag/v0.1.3) · [One-phone and two-phone testing guide](docs/TWO_PHONE_TEST.md) · [APK verification record](docs/ANDROID_APK.md)
 
-- Signed standalone **ARM64** APK, approximately **32 MB**; minimum Android API 24.
+- Signed standalone **ARM64** APK. Minimum Android API 24.
 - No Expo Go, Metro server or shared Wi-Fi network required. Both phones need internet.
 - Preconfigured backend: **https://13.232.160.232**. [Check readiness](https://13.232.160.232/ready) before testing.
 - Foreground precise location only. Leaving the app ends the session.
@@ -27,7 +27,7 @@ This is a cooperative prototype: it cannot see vehicles that are not participati
 
 - **Session setup:** vehicle type, 500 m / 1 km discovery range and temporary session credentials.
 - **Foreground GPS:** position, speed, heading and accuracy, with fresh-fix validation and bounded upload cadence.
-- **Live radar:** authenticated WebSocket updates and Redis GEO nearby discovery.
+- **Live radar:** authenticated WebSocket updates and Redis GEO nearby discovery. The street view centers on your GPS position, with numbered participant pins and a dashed discovery ring.
 - **Potential hazard estimates:** stationary vehicles, sudden braking and collision risk from motion history.
 - **Uncertainty handling:** stale/poor GPS indicators and expiring participant data.
 - **Safe simulation:** seven reproducible synthetic scenarios, isolated from live sessions.
@@ -59,7 +59,7 @@ flowchart LR
 
 | Area | Stack |
 |---|---|
-| Android | Expo SDK 58, React Native, TypeScript, Expo Location, SVG radar |
+| Android | Expo SDK 58, React Native, TypeScript, Expo Location, MapLibre with OpenFreeMap, SVG radar |
 | Backend | Python, FastAPI, WebSockets, Redis GEO |
 | Hazard engine | Configurable motion-history heuristics; SI units |
 | Hosting | AWS EC2, Ubuntu 24.04, Docker Compose, Caddy |
@@ -83,7 +83,7 @@ The API documentation is available at http://localhost:8000/docs. Local service 
 ## Verification and current limits
 
 - **50 Python tests** passed at the deployed-backend stage.
-- **13 mobile tests**, TypeScript checks and lint passed for the APK release.
+- **14 mobile tests**, TypeScript checks and lint passed for the APK release.
 - All **seven synthetic scenarios** passed through the AWS deployment.
 - The exact mobile session/API/WebSocket code discovered two synthetic participants over trusted AWS HTTPS/WSS.
 - The APK passed signature, ZIP-alignment, manifest/permission, embedded-bundle and backend-origin checks.
