@@ -2,11 +2,16 @@ import { Credentials, Fix, Setup, Snapshot } from '../types/protocol';
 import { LocationPort } from '../services/location';
 import { OpenSocket, SocketPort } from '../services/socket';
 import { normalizeUrl, parseSnapshot, toTelemetry } from '../services/protocol';
+import { mapCoordinate, type MapCoordinate } from '../utils/roadMap';
+
+const LIVE_UPDATE_WINDOW_MS = 3000;
+
 export interface SessionState {
   phase: 'idle' | 'checking-permission' | 'starting' | 'active';
   snapshot: Snapshot | null;
   snapshotFix: Fix | null;
   fix: Fix | null;
+  mapCenter: MapCoordinate | null;
   message: string | null;
   lastSnapshotAt: number | null;
 }
@@ -19,6 +24,7 @@ const initial = (): SessionState => ({
   snapshot: null,
   snapshotFix: null,
   fix: null,
+  mapCenter: null,
   message: null,
   lastSnapshotAt: null,
 });
@@ -145,8 +151,15 @@ export class SessionController {
       const unwatch = await this.location.watch(
         (fix) => {
           if (generation !== this.generation) return;
-          this.update({ fix });
           const now = this.now();
+          const center = mapCoordinate(fix);
+          if (
+            center &&
+            Math.abs(now - fix.timestamp) < LIVE_UPDATE_WINDOW_MS &&
+            (!this.state.fix || fix.timestamp >= this.state.fix.timestamp)
+          ) {
+            this.update({ fix, mapCenter: center });
+          }
           if (now - this.lastSent < 950 || fix.timestamp <= this.lastFixTime)
             return;
           const telemetry = toTelemetry(
@@ -198,10 +211,14 @@ export class SessionController {
     }
     if (
       this.state.lastSnapshotAt !== null &&
-      this.now() - this.state.lastSnapshotAt >= 3000
+      this.now() - this.state.lastSnapshotAt >= LIVE_UPDATE_WINDOW_MS
     )
       this.update({ snapshot: null, message: 'Live updates are unavailable.' });
-    if (this.state.fix && this.now() - this.state.fix.timestamp >= 3000)
+    // Expire live GPS without destroying the session's last map viewport.
+    if (
+      this.state.fix &&
+      this.now() - this.state.fix.timestamp >= LIVE_UPDATE_WINDOW_MS
+    )
       this.update({ fix: null });
     try {
       this.socket?.send({ type: 'heartbeat.ping' });

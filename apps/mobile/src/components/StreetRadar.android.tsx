@@ -6,7 +6,7 @@ import {
 } from '@maplibre/maplibre-react-native';
 import type { CameraRef } from '@maplibre/maplibre-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Polygon } from 'react-native-svg';
 import type { StreetRadarProps } from './StreetRadar';
 import { Radar } from './Radar';
@@ -20,14 +20,26 @@ import {
 } from '../utils/roadMap';
 
 const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
-const FRAME_HEIGHT = 415;
 
 export function StreetRadar(props: StreetRadarProps) {
-  const center = mapCoordinate(props.fix);
-  if (!props.enabled || !center) {
-    return <Radar snapshot={props.snapshot} heading={props.heading} />;
-  }
+  const { center } = props;
+  if (!center) return <RadarPlaceholder snapshot={null} heading={null} />;
   return <StreetMap {...props} center={center} />;
+}
+
+function RadarPlaceholder({
+  snapshot,
+  heading,
+  message,
+}: Pick<StreetRadarProps, 'snapshot' | 'heading'> & { message?: string }) {
+  return (
+    <View pointerEvents="none" style={styles.loading}>
+      <Radar snapshot={snapshot} heading={heading} />
+      {message && (
+        <Text style={[ui.muted, styles.placeholderText]}>{message}</Text>
+      )}
+    </View>
+  );
 }
 
 function StreetMap({
@@ -36,19 +48,17 @@ function StreetMap({
   snapshot,
   heading,
   radius,
+  gpsFresh,
+  closeUp,
+  onReady,
 }: StreetRadarProps & { center: MapCoordinate }) {
   const cameraRef = useRef<CameraRef>(null);
-  const [width, setWidth] = useState(350);
-  const [closeUp, setCloseUp] = useState(false);
+  const [span, setSpan] = useState(350);
   const [mapStatus, setMapStatus] = useState<'loading' | 'ready' | 'failed'>(
     'loading',
   );
   const [longitude, latitude] = center;
-  const overviewZoom = roadMapZoom(
-    latitude,
-    Math.min(width, FRAME_HEIGHT),
-    radius,
-  );
+  const overviewZoom = roadMapZoom(latitude, span, radius);
   const zoom = closeUp ? Math.min(19, overviewZoom + 1.7) : overviewZoom;
   const [initialViewState] = useState(() => ({
     center,
@@ -61,14 +71,19 @@ function StreetMap({
     [longitude, latitude, radius],
   );
   const peerPoints = useMemo(
-    () => peerMapFeatures(mapCoordinate(snapshotFix), snapshot),
-    [snapshotFix, snapshot],
+    () =>
+      peerMapFeatures(gpsFresh ? mapCoordinate(snapshotFix) : null, snapshot),
+    [gpsFresh, snapshotFix, snapshot],
   );
 
   useEffect(() => {
     if (mapStatus !== 'ready') return;
     cameraRef.current?.jumpTo({ center: [longitude, latitude], zoom });
   }, [latitude, longitude, mapStatus, zoom]);
+
+  useEffect(() => {
+    if (mapStatus === 'ready') onReady();
+  }, [mapStatus, onReady]);
 
   useEffect(() => {
     if (mapStatus !== 'loading') return;
@@ -78,17 +93,20 @@ function StreetMap({
 
   if (mapStatus === 'failed') {
     return (
-      <View>
-        <Text style={ui.muted}>Street map unavailable. Showing radar.</Text>
-        <Radar snapshot={snapshot} heading={heading} />
-      </View>
+      <RadarPlaceholder
+        snapshot={gpsFresh ? snapshot : null}
+        heading={heading}
+        message="Street map unavailable. Showing radar."
+      />
     );
   }
 
   return (
     <View
       style={styles.frame}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      onLayout={({ nativeEvent: { layout } }) =>
+        setSpan(Math.min(layout.width, layout.height))
+      }
     >
       <Map
         accessibilityLabel="North-up street map centered on your phone"
@@ -103,8 +121,12 @@ function StreetMap({
         logo={false}
         attribution={false}
         compass={false}
-        onDidFinishRenderingMapFully={() => setMapStatus('ready')}
-        onDidFailLoadingMap={() => setMapStatus('failed')}
+        onDidFinishRenderingMapFully={() =>
+          setMapStatus((status) => (status === 'loading' ? 'ready' : status))
+        }
+        onDidFailLoadingMap={() =>
+          setMapStatus((status) => (status === 'loading' ? 'failed' : status))
+        }
       >
         <Camera ref={cameraRef} initialViewState={initialViewState} />
         <GeoJSONSource id="fogradar-range" data={ring}>
@@ -132,7 +154,7 @@ function StreetMap({
             id="fogradar-peer-pins"
             type="circle"
             paint={{
-              'circle-radius': 11,
+              'circle-radius': 7,
               'circle-color': ['get', 'color'],
               'circle-opacity': ['get', 'opacity'],
               'circle-stroke-color': colors.background,
@@ -144,19 +166,25 @@ function StreetMap({
             type="symbol"
             layout={{
               'text-field': ['get', 'label'],
-              'text-size': 12,
+              'text-size': 13,
               'text-font': ['Noto Sans Regular'],
+              'text-anchor': 'left',
+              'text-offset': [1.45, 0],
               'text-allow-overlap': true,
               'text-ignore-placement': true,
             }}
-            paint={{ 'text-color': colors.background }}
+            paint={{
+              'text-color': colors.background,
+              'text-halo-color': '#FFFFFF',
+              'text-halo-width': 2.2,
+            }}
           />
         </GeoJSONSource>
       </Map>
       {mapStatus === 'ready' ? (
         <>
           <View pointerEvents="none" style={styles.center}>
-            <Svg width={46} height={46} viewBox="0 0 46 46">
+            <Svg width={34} height={34} viewBox="0 0 46 46">
               <Circle
                 cx={23}
                 cy={23}
@@ -167,7 +195,12 @@ function StreetMap({
                 strokeWidth={2}
               />
               {heading === null ? (
-                <Circle cx={23} cy={23} r={7} fill={colors.cyan} />
+                <Circle
+                  cx={23}
+                  cy={23}
+                  r={8}
+                  fill={gpsFresh ? colors.cyan : colors.grey}
+                />
               ) : (
                 <Polygon
                   points="23,9 33,33 23,28 13,33"
@@ -177,31 +210,13 @@ function StreetMap({
               )}
             </Svg>
           </View>
-          <View pointerEvents="none" style={styles.north}>
-            <Text style={styles.mapText}>
-              ↑ N · {radius === 1000 ? '1 km' : '500 m'}
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            style={styles.zoomButton}
-            onPress={() => setCloseUp((previous) => !previous)}
-          >
-            <Text style={styles.zoomText}>
-              {closeUp ? 'Fit range' : 'Zoom in'}
-            </Text>
-          </Pressable>
-          <View pointerEvents="none" style={styles.attribution}>
-            <Text style={styles.mapText}>
-              OpenFreeMap · © OpenMapTiles · © OpenStreetMap
-            </Text>
-          </View>
         </>
       ) : (
-        <View pointerEvents="none" style={styles.loading}>
-          <Radar snapshot={snapshot} heading={heading} />
-          <Text style={ui.muted}>Loading street map…</Text>
-        </View>
+        <RadarPlaceholder
+          snapshot={gpsFresh ? snapshot : null}
+          heading={heading}
+          message="Loading street map…"
+        />
       )}
     </View>
   );
@@ -209,9 +224,7 @@ function StreetMap({
 
 const styles = StyleSheet.create({
   frame: {
-    height: FRAME_HEIGHT,
-    overflow: 'hidden',
-    borderRadius: 18,
+    ...StyleSheet.absoluteFill,
     backgroundColor: colors.panel,
   },
   center: {
@@ -225,34 +238,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'stretch',
   },
-  north: {
-    position: 'absolute',
-    top: 10,
-    left: 10,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: colors.background,
-  },
-  attribution: {
-    position: 'absolute',
-    bottom: 8,
-    left: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 5,
-    backgroundColor: colors.background,
-  },
-  zoomButton: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    backgroundColor: colors.background,
-  },
-  zoomText: { color: colors.text, fontSize: 13, fontWeight: '700' },
-  mapText: { color: colors.text, fontSize: 11, fontWeight: '600' },
+  placeholderText: { textAlign: 'center' },
 });

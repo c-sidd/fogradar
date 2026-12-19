@@ -98,7 +98,7 @@ export function peerMapFeatures(
   if (!observer || snapshot?.awareness_status !== 'available')
     return collection;
 
-  collection.features = snapshot.vehicles.map((peer, index) => ({
+  collection.features = snapshot.vehicles.map((peer) => ({
     type: 'Feature',
     // The snapshot's distance and bearing are relative to the observing phone.
     // Keep that frame fixed while the camera follows the latest GPS fix.
@@ -107,7 +107,10 @@ export function peerMapFeatures(
       coordinates: offsetLocation(observer, peer.distance_m, peer.bearing_deg),
     },
     properties: {
-      label: String(index + 1),
+      label:
+        peer.stale || peer.uncertain
+          ? ''
+          : `${Math.round(peer.speed_mps * 3.6)} km/h`,
       color: peerMarkerColor(peer),
       opacity: peer.stale || peer.uncertain ? 0.55 : 1,
     },

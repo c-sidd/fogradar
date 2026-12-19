@@ -196,6 +196,29 @@ test('disconnect clears peers and creates fresh sessions on restart', async () =
   await h.controller.stop();
   assert.equal(h.counts().deleted, 2);
 });
+test('brief GPS gaps keep the last map center until a fresh location or session stop', async () => {
+  const h = harness();
+  await h.controller.start(setup);
+  try {
+    h.emit(fix);
+    assert.deepEqual(h.controller.getSnapshot().mapCenter, [77, 28]);
+    h.setNow(14000);
+    h.controller.tick();
+    assert.equal(h.controller.getSnapshot().fix, null);
+    assert.deepEqual(h.controller.getSnapshot().mapCenter, [77, 28]);
+
+    h.emit({ ...fix, longitude: 77.001 });
+    assert.equal(h.controller.getSnapshot().fix, null);
+    assert.deepEqual(h.controller.getSnapshot().mapCenter, [77, 28]);
+
+    h.emit({ ...fix, timestamp: 14000, longitude: 77.001 });
+    assert.equal(h.controller.getSnapshot().fix?.timestamp, 14000);
+    assert.deepEqual(h.controller.getSnapshot().mapCenter, [77.001, 28]);
+  } finally {
+    await h.controller.stop();
+  }
+  assert.equal(h.controller.getSnapshot().mapCenter, null);
+});
 test('stop during pending session creation revokes the late token', async () => {
   const h = harness();
   let resolve!: (value: Credentials) => void;
@@ -315,7 +338,27 @@ test('hazard snapshots accept typed conditions and reject invalid estimates', ()
   });
   assert.equal(
     peerMapFeatures([77, 28], visible).features[0].properties?.label,
-    '1',
+    '0 km/h',
+  );
+  const movingPeer = { ...visible.vehicles[0], speed_mps: 10 };
+  assert.equal(
+    peerMapFeatures([77, 28], { ...visible, vehicles: [movingPeer] })
+      .features[0].properties?.label,
+    '36 km/h',
+  );
+  assert.equal(
+    peerMapFeatures([77, 28], {
+      ...visible,
+      vehicles: [{ ...movingPeer, stale: true }],
+    }).features[0].properties?.label,
+    '',
+  );
+  assert.equal(
+    peerMapFeatures([77, 28], {
+      ...visible,
+      vehicles: [{ ...movingPeer, uncertain: true }],
+    }).features[0].properties?.label,
+    '',
   );
   assert.equal(peerMapFeatures(null, visible).features.length, 0);
   assert.equal(

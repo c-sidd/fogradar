@@ -20,3 +20,5 @@ Codex prepared the initial public hackathon README and GitHub publishing/release
 Codex assisted with the Android permission startup fix, a regression test for foreground transitions, and the one-phone GPS instructions. The test suite and synthetic AWS checks are documented in `docs/TEST_RESULTS.md`.
 
 Codex assisted with the Android street map, approximate peer marker projection, and map and radar testing guidance. Map tiles and attribution are credited in `THIRD_PARTY_NOTICES.md`. Evidence and physical-device test status are recorded in `docs/TEST_RESULTS.md`.
+
+Codex assisted with the full-screen Android layout, persistent map viewport during GPS gaps, speed labels on peer dots, and the associated test and APK update.

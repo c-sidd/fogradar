@@ -3,6 +3,7 @@ import { RadarScreen } from '../screens/RadarScreen';
 import { Action } from '../components/Action';
 import { useSession } from '../hooks/useSession';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { SetupScreen } from '../screens/SetupScreen';
@@ -18,7 +19,7 @@ export default function App() {
   const { state, controller } = useSession();
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={ui.screen}>
+      <View style={ui.screen}>
         <StatusBar style="light" />
         {state.phase === 'active' ? (
           <RadarScreen
@@ -29,7 +30,7 @@ export default function App() {
             }}
           />
         ) : (
-          <>
+          <SafeAreaView style={ui.screen}>
             <SetupScreen
               setup={setup}
               onChange={setSetup}
@@ -47,9 +48,9 @@ export default function App() {
                 }}
               />
             )}
-          </>
+          </SafeAreaView>
         )}
-      </SafeAreaView>
+      </View>
     </SafeAreaProvider>
   );
 }
