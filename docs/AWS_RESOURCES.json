@@ -35,7 +35,7 @@
   "monitoring": "Docker logs/stats and basic EC2 CloudWatch only",
   "https_endpoint": "https://13.232.160.232",
   "websocket_endpoint": "wss://13.232.160.232/ws/v1/vehicles",
-  "deployed_commit": "0ebe9b261e1df124e497ab30c69d164400c72a49",
+  "deployed_commit": "af118a1e2c74c64c3b1ffd3c99e72bbaafb873dd",
   "tls_issuer": "Let's Encrypt YE2",
   "tls_not_after": "Dec 24 01:12:00 2026 GMT",
   "tls_ip_san": "13.232.160.232",

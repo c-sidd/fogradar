@@ -70,7 +70,9 @@ Public endpoint https://13.232.160.232 is trusted with normal system CA stores. 
 
 All deployment telemetry tests were synthetic. After HTTPS/WSS trust was verified, `FOGRADAR_SIMULATION_ONLY=false` was applied to `/opt/fogradar/.env` and the backend recreated. Default live-session authentication passed with no location message transmitted. Simulation remains enabled as a separate namespace for controlled demos. To repeat the transition after a new deployment, first complete trusted TLS tests, then change this value and run Compose `up -d backend`. Do not send GPS while certificate trust is unresolved.
 
-The app can use https://13.232.160.232 in session setup, or set `EXPO_PUBLIC_API_URL` to that origin before starting/rebuilding Expo. Do not use the AWS DNS hostname for HTTPS because it is not on the IP certificate. Physical Android hardware/GPS testing is still pending.
+The signed app connects to the public IP endpoint automatically. For a rebuild, set `EXPO_PUBLIC_API_URL` to the trusted HTTPS origin. Use the numeric IP covered by the certificate.
+
+The backend now runs `af118a1`, which adds the observer GPS sequence to discovery snapshots. The update rebuilt only the backend service. Caddy and Redis continued running. The operator's temporary /32 SSH rule was removed after the update. Trusted HTTPS live-session creation and termination and synthetic WSS discovery with peer speeds of 0 and 36 km/h passed.
 
 Exact manual cleanup IDs, if needed:
 ```powershell

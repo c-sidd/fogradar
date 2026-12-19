@@ -4,7 +4,7 @@ Use the same signed standalone APK on both Android phones. This is a controlled 
 ## Install
 The phone release targets **ARM64** for the current-generation Android phones you described. Confirm the actual minimum Android version and ABI in `docs/ANDROID_APK.md`; older 32-bit phones need a separately selected build architecture.
 
-1. On each phone, [download the signed APK from GitHub](https://github.com/c-sidd/fogradar/releases/download/v0.1.3/FogRadar-0.1.3.apk), then open it from **Files → Downloads**. Alternatively, transfer `artifacts/android/FogRadar-0.1.3.apk` from this computer by USB. If Android asks, allow that file manager to install this APK. You can revoke that permission afterward.
+1. On each phone, [download the signed APK from GitHub](https://github.com/c-sidd/fogradar/releases/download/v0.1.4/FogRadar-0.1.4.apk), then open it from **Files → Downloads**. Alternatively, transfer `artifacts/android/FogRadar-0.1.4.apk` from this computer by USB. If Android asks, allow that file manager to install this APK. You can revoke that permission afterward.
 2. Install **FogRadar**, not Expo Go. This release contains its JavaScript bundle and needs neither Metro, a USB cable, nor a shared Wi-Fi network while running. Both phones need working internet.
 3. If Android reports a conflicting existing package/signature, remove an older FogRadar test installation first, then install this APK. In-memory session state is discarded; no saved journeys are expected. Keep the same local signing key for future in-place updates.
 4. On each phone open [backend readiness](https://13.232.160.232/ready) in its browser. It should show `{"status":"ready"}` with no certificate warning. If trust fails, stop and report the error; do not bypass HTTPS.
@@ -13,24 +13,24 @@ The APK's checksum, signing-certificate fingerprint, supported Android/API versi
 
 ## Session setup on both phones
 - Enable Android location services and automatic date/time. Incorrect clocks can cause telemetry rejection.
-- Open FogRadar. Backend address should already be **https://13.232.160.232**. Use the numeric IP, not the AWS-generated hostname, because the public certificate covers the IP.
+- Open FogRadar. The signed release connects to the hosted AWS service automatically.
 - Select car on phone A and truck on phone B so you can recognize the other participant. Choose 500 m on both.
-- Leave **Isolated simulation session OFF** on both phones. A phone in live mode cannot see a phone in simulation mode.
+- The signed release starts in live mode. If you're using a development build, leave **Isolated simulation session** off on both phones.
 - Tap **Start session**. On the first run, grant **precise location** while using the app, then tap **Start session** again when FogRadar shows that location access is ready. The app waits for that tap before connecting or tracking. If you previously denied access, enable foreground precise access in Android Settings → Apps → FogRadar → Permissions.
 - Keep both apps visible on the radar screen. The app keeps the screen awake only during an active session. Leaving the app deliberately ends tracking and requires a fresh session.
 
 ## GPS check with one phone
 
-Start one live session outdoors and keep FogRadar on screen. The map or circular radar shows your phone at the center. **GPS fix** should update as the phone receives locations, and **GPS uncertainty** should show a value in metres. **Radar update** shows the latest backend snapshot time. Walk a few metres on foot in a safe area if speed is initially unavailable. Once the GPS fix and speed are accepted, the live status should appear. Expect zero nearby participants with only one phone.
+Start one live session outdoors and keep FogRadar on screen. The map or circular radar shows your phone at the center. Tap **Radar only** for the detailed **GPS fix**, **GPS uncertainty**, and **Radar update** readings. Walk a few metres on foot in a safe area if speed is initially unavailable. Once the GPS fix and speed are accepted, the live status should appear. Expect zero nearby participants with only one phone.
 
 If the older v0.1.1 build shows **Session ended when the app left the foreground** during the permission prompt, give FogRadar precise location access in Android Settings first. Reopen FogRadar and start again with the app visible.
 
-## Street map check (v0.1.3)
+## Full-screen street map check
 
-1. Start an Android live session. Wait for the first GPS fix and the street tiles. Check for mapped roads and paths, your center dot or heading arrow, and the dashed discovery boundary.
-2. Walk a short distance in a safe area. The map should move to keep your GPS marker centered. If your course is unavailable, the center marker remains a dot.
-3. With a second live phone, check that the numbered pin matches the participant in the list. Use **Zoom in** if a close participant overlaps your marker and **Fit range** to see the full configured radius. Pin placement is approximate and can sit beside a mapped street.
-4. Tap **Radar only** and confirm the session continues on the circular radar. Tap **Show streets** to reload the map. If the provider's tiles are unavailable, the circular radar appears automatically. Map tiles are requested from OpenFreeMap for the visible area.
+1. Start an Android live session. After a GPS fix and the street tiles load, the map should fill the screen behind the controls. Check for roads, the center marker and the dashed discovery boundary.
+2. Walk a short distance on foot. The map should move to keep your GPS marker centered. If GPS reception briefly pauses, the map should hold its last position and resume following when a fresh fix arrives.
+3. With a second live phone, check that its dot has a speed beside it in km/h. Have the second person stop, then walk briefly to see if the reading updates. The street map omits stale or uncertain peers. **Zoom in** helps separate very close markers and **Fit range** shows the configured radius.
+4. Tap **Radar only** for detailed participant and GPS readings. Tap **Show streets** to return to the map during the same session. If the map tiles fail to load, the circular radar appears automatically. Street view loads OpenFreeMap tiles for the visible area.
 
 ## 1 — Discovery (required)
 Place the phones 20–50 m apart in a safe open location with good sky visibility; do not infer GPS lanes or exact short-range spacing. Allow time for GPS to settle.
@@ -92,7 +92,7 @@ Include the exact on-screen error and whether it occurred on Wi-Fi or mobile dat
 
 ## Quick troubleshooting
 - **Cannot install:** check minimum Android version/ABI in the APK report, free space and old conflicting FogRadar signature. Use the same APK on both devices.
-- **TLS/network error:** use https://13.232.160.232, verify readiness in the browser, and check internet/certificate time. The automatic EC2 IP can change after stop/start; consult current deployment status before using a stale URL.
+- **Connection error:** verify [AWS readiness](https://13.232.160.232/ready) in the browser, and check internet and automatic date/time. If the EC2 IP changes after stop/start, the APK must be rebuilt for the new trusted address.
 - **Connected but no peer:** check both are live (simulation OFF), same range, within range, foreground and receiving valid fresh GPS/speed. An indoor GPS fix or approximate permission can be too uncertain.
 - **Stale/grey:** data is old or inaccurate; wait for a fresh outdoor fix or restart a session after reconnection. Grey is not a claim of a detected road hazard.
 - **No warning in a real-phone walk:** hazard heuristics have trajectory/speed/confirmation gates. Basic discovery is the phone test goal; use simulations for deterministic warnings.

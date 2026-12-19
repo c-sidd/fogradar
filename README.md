@@ -6,13 +6,13 @@ FogRadar lets participating Android phones share fresh GPS and movement data thr
 
 ## Download the Android demo
 
-**[Download FogRadar APK v0.1.3](https://github.com/c-sidd/fogradar/releases/download/v0.1.3/FogRadar-0.1.3.apk)**
+**[Download FogRadar APK v0.1.4](https://github.com/c-sidd/fogradar/releases/download/v0.1.4/FogRadar-0.1.4.apk)**
 
-[Release notes and checksum](https://github.com/c-sidd/fogradar/releases/tag/v0.1.3) · [One-phone and two-phone testing guide](docs/TWO_PHONE_TEST.md) · [APK verification record](docs/ANDROID_APK.md)
+[Release notes and checksum](https://github.com/c-sidd/fogradar/releases/tag/v0.1.4) · [One-phone and two-phone testing guide](docs/TWO_PHONE_TEST.md) · [APK verification record](docs/ANDROID_APK.md)
 
 - Signed standalone **ARM64** APK. Minimum Android API 24.
 - No Expo Go, Metro server or shared Wi-Fi network required. Both phones need internet.
-- Preconfigured backend: **https://13.232.160.232**. [Check readiness](https://13.232.160.232/ready) before testing.
+- Connects automatically to the hosted FogRadar service. [Check readiness](https://13.232.160.232/ready) before testing.
 - Foreground precise location only. Leaving the app ends the session.
 
 The backend is a temporary hackathon deployment. Its public IP can change after EC2 stop/start, and the service may be taken down after the event. Package checks passed; physical-phone installation, GPS and two-phone behavior still need validation.
@@ -27,7 +27,7 @@ This is a cooperative prototype: it cannot see vehicles that are not participati
 
 - **Session setup:** vehicle type, 500 m / 1 km discovery range and temporary session credentials.
 - **Foreground GPS:** position, speed, heading and accuracy, with fresh-fix validation and bounded upload cadence.
-- **Live radar:** authenticated WebSocket updates and Redis GEO nearby discovery. The street view centers on your GPS position, with numbered participant pins and a dashed discovery ring.
+- **Live radar:** authenticated WebSocket updates and Redis GEO nearby discovery. The full-screen street view centers on your GPS position and shows speed next to each fresh participant dot.
 - **Potential hazard estimates:** stationary vehicles, sudden braking and collision risk from motion history.
 - **Uncertainty handling:** stale/poor GPS indicators and expiring participant data.
 - **Safe simulation:** seven reproducible synthetic scenarios, isolated from live sessions.
@@ -39,7 +39,7 @@ Voice alerts, background tracking, lane positioning and automotive safety valida
 
 1. Install the same APK on both current-generation ARM64 Android phones.
 2. Open backend readiness in each phone's browser and confirm there is no certificate warning.
-3. In FogRadar, choose **car** on A and **truck** on B, select **500 m**, and leave **Isolated simulation session OFF**.
+3. In FogRadar, choose **Car** on A and **Truck** on B, then select **500 m** on both.
 4. Start both sessions. If prompted, grant precise location while using the app, then tap **Start session** again.
 5. Keep both apps visible outdoors, safely 20–50 m apart. Wait for valid GPS/speed and check that each phone discovers the other.
 6. End B's session or disconnect its network, then check removal/staleness on A. Restore connectivity and start a fresh session on B.
@@ -83,7 +83,7 @@ The API documentation is available at http://localhost:8000/docs. Local service 
 ## Verification and current limits
 
 - **50 Python tests** passed at the deployed-backend stage.
-- **14 mobile tests**, TypeScript checks and lint passed for the APK release.
+- **15 mobile tests**, TypeScript checks and lint passed for the APK release.
 - All **seven synthetic scenarios** passed through the AWS deployment.
 - The exact mobile session/API/WebSocket code discovered two synthetic participants over trusted AWS HTTPS/WSS.
 - The APK passed signature, ZIP-alignment, manifest/permission, embedded-bundle and backend-origin checks.
