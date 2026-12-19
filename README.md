@@ -6,9 +6,9 @@ FogRadar lets participating Android phones share fresh GPS and movement data thr
 
 ## Download the Android demo
 
-**[Download FogRadar APK v0.1.1](https://github.com/c-sidd/fogradar/releases/download/v0.1.1/FogRadar-0.1.1.apk)**
+**[Download FogRadar APK v0.1.2](https://github.com/c-sidd/fogradar/releases/download/v0.1.2/FogRadar-0.1.2.apk)**
 
-[Release notes and checksum](https://github.com/c-sidd/fogradar/releases/tag/v0.1.1) · [Two-phone testing guide](docs/TWO_PHONE_TEST.md) · [APK verification record](docs/ANDROID_APK.md)
+[Release notes and checksum](https://github.com/c-sidd/fogradar/releases/tag/v0.1.2) · [One-phone and two-phone testing guide](docs/TWO_PHONE_TEST.md) · [APK verification record](docs/ANDROID_APK.md)
 
 - Signed standalone **ARM64** APK, approximately **32 MB**; minimum Android API 24.
 - No Expo Go, Metro server or shared Wi-Fi network required. Both phones need internet.
@@ -40,7 +40,7 @@ Voice alerts, background tracking, lane positioning and automotive safety valida
 1. Install the same APK on both current-generation ARM64 Android phones.
 2. Open backend readiness in each phone's browser and confirm there is no certificate warning.
 3. In FogRadar, choose **car** on A and **truck** on B, select **500 m**, and leave **Isolated simulation session OFF**.
-4. Start both sessions and grant precise location while using the app.
+4. Start both sessions. If prompted, grant precise location while using the app, then tap **Start session** again.
 5. Keep both apps visible outdoors, safely 20–50 m apart. Wait for valid GPS/speed and check that each phone discovers the other.
 6. End B's session or disconnect its network, then check removal/staleness on A. Restore connectivity and start a fresh session on B.
 
@@ -83,7 +83,7 @@ The API documentation is available at http://localhost:8000/docs. Local service 
 ## Verification and current limits
 
 - **50 Python tests** passed at the deployed-backend stage.
-- **12 mobile tests**, TypeScript checks and lint passed for the APK release.
+- **13 mobile tests**, TypeScript checks and lint passed for the APK release.
 - All **seven synthetic scenarios** passed through the AWS deployment.
 - The exact mobile session/API/WebSocket code discovered two synthetic participants over trusted AWS HTTPS/WSS.
 - The APK passed signature, ZIP-alignment, manifest/permission, embedded-bundle and backend-origin checks.
