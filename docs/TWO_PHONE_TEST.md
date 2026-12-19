@@ -4,12 +4,12 @@ Use the same signed standalone APK on both Android phones. This is a controlled 
 ## Install
 The phone release targets **ARM64** for the current-generation Android phones you described. Confirm the actual minimum Android version and ABI in `docs/ANDROID_APK.md`; older 32-bit phones need a separately selected build architecture.
 
-1. Transfer `artifacts/android/FogRadar-0.1.1.apk` from this computer to each phone (USB file transfer is sufficient). Open the APK in the phone's file manager. If Android asks, allow this file manager to install this APK; revoke that permission afterward if desired. Do not disable device security broadly.
+1. On each phone, [download the signed APK from GitHub](https://github.com/c-sidd/fogradar/releases/download/v0.1.1/FogRadar-0.1.1.apk), then open it from **Files → Downloads**. Alternatively, transfer `artifacts/android/FogRadar-0.1.1.apk` from this computer by USB. If Android asks, allow that file manager to install this APK; revoke that permission afterward if desired. Do not disable device security broadly.
 2. Install **FogRadar**, not Expo Go. This release contains its JavaScript bundle and needs neither Metro, a USB cable, nor a shared Wi-Fi network while running. Both phones need working internet.
 3. If Android reports a conflicting existing package/signature, remove an older FogRadar test installation first, then install this APK. In-memory session state is discarded; no saved journeys are expected. Keep the same local signing key for future in-place updates.
 4. On each phone open [backend readiness](https://13.232.160.232/ready) in its browser. It should show `{"status":"ready"}` with no certificate warning. If trust fails, stop and report the error; do not bypass HTTPS.
 
-The APK's checksum, signing-certificate fingerprint, supported Android/API versions and native verification results are recorded in `docs/ANDROID_APK.md` after assembly. The APK and signing secrets are not committed to Git. Never share the `.deployment` directory or signing keystore.
+The APK's checksum, signing-certificate fingerprint, supported Android/API versions and native verification results are recorded in [the APK record](ANDROID_APK.md). The APK is distributed as a GitHub release asset, outside Git history. Signing secrets remain private. Never share the `.deployment` directory or signing keystore.
 
 ## Session setup on both phones
 - Enable Android location services and automatic date/time. Incorrect clocks can cause telemetry rejection.

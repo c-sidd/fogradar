@@ -4,7 +4,7 @@ This release targets the deployed hackathon backend at **https://13.232.160.232*
 
 ## Verified release — December 18, 2026
 
-[FogRadar-0.1.1.apk](../artifacts/android/FogRadar-0.1.1.apk) was assembled locally and passed the package verification script. The final cached assembly completed in 5m21s (37 executed tasks, 751 up-to-date), following the initial full native build and toolchain fixes.
+[Download FogRadar-0.1.1.apk](https://github.com/c-sidd/fogradar/releases/download/v0.1.1/FogRadar-0.1.1.apk). The APK was assembled locally and passed the package verification script. The final cached assembly completed in 5m21s (37 executed tasks, 751 up-to-date), following the initial full native build and toolchain fixes.
 
 | Property | Actual result |
 |---|---|
@@ -28,7 +28,7 @@ Signing certificate SHA-256:
 0bfb8c223c0f8f39a26c6a7ab2c1f961f37c3fd8675f5f92b5c50ca7d3d3e212
 ```
 
-Full local evidence: [package report](../artifacts/android/apk-verification.txt), [checksum](../artifacts/android/SHA256SUMS.txt). The exact mobile controller/API/WebSocket code again discovered two isolated synthetic participants through AWS with normal TLS verification. Typecheck, lint and all 12 mobile tests passed. The temporary emulator did not complete a usable boot; the final ADB inventory had no attached device. APK installation, launch, permission dialogs and real GPS/two-phone discovery remain **unverified on hardware**. Follow the [two-phone test](TWO_PHONE_TEST.md) to complete those checks.
+Public download: [release notes](https://github.com/c-sidd/fogradar/releases/tag/v0.1.1) and [checksum](https://github.com/c-sidd/fogradar/releases/download/v0.1.1/SHA256SUMS.txt). The full local package report is `artifacts/android/apk-verification.txt` (ignored by Git). The exact mobile controller/API/WebSocket code again discovered two isolated synthetic participants through AWS with normal TLS verification. Typecheck, lint and all 12 mobile tests passed. The temporary emulator did not complete a usable boot; the final ADB inventory had no attached device. APK installation, launch, permission dialogs and real GPS/two-phone discovery remain **unverified on hardware**. Follow the [two-phone test](TWO_PHONE_TEST.md) to complete those checks.
 
 ## Build and verify on Windows
 
