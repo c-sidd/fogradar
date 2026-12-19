@@ -18,3 +18,5 @@ Codex assembled and inspected the final ARM64 APK on December 18, 2026: signing,
 Codex prepared the initial public hackathon README and GitHub publishing/release handoff on December 20, 2026. The README links the signed APK and explicitly distinguishes synthetic/package verification from pending phone tests.
 
 Codex assisted with the Android permission startup fix, a regression test for foreground transitions, and the one-phone GPS instructions. The test suite and synthetic AWS checks are documented in `docs/TEST_RESULTS.md`.
+
+Codex assisted with the Android street map, approximate peer marker projection, and map and radar testing guidance. Map tiles and attribution are credited in `THIRD_PARTY_NOTICES.md`. Evidence and physical-device test status are recorded in `docs/TEST_RESULTS.md`.

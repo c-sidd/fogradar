@@ -1,8 +1,8 @@
 import { View, Text } from 'react-native';
 import Svg, { Circle, Line, Polygon, Text as SvgText } from 'react-native-svg';
-import { Snapshot } from '../types/protocol';
+import { Peer, Snapshot } from '../types/protocol';
 import { colors, ui } from '../theme';
-import { radarPoint } from '../utils/radar';
+import { peerMarkerColor, radarPoint } from '../utils/radar';
 export function Radar({
   snapshot,
   heading,
@@ -66,8 +66,7 @@ export function Radar({
               y={p.y}
               index={index + 1}
               uncertain={uncertain}
-              heading={peer.heading_deg}
-              risk={peer.risk_level}
+              peer={peer}
             />
           );
         })}
@@ -92,23 +91,16 @@ function ViewMarker({
   y,
   index,
   uncertain,
-  heading,
-  risk,
+  peer,
 }: {
   x: number;
   y: number;
   index: number;
   uncertain: boolean;
-  heading: number | null;
-  risk: string;
+  peer: Peer;
 }) {
-  const color = uncertain
-    ? colors.grey
-    : risk === 'potential_hazard'
-      ? colors.danger
-      : risk === 'caution'
-        ? colors.amber
-        : colors.green;
+  const color = peerMarkerColor(peer);
+  const heading = peer.heading_deg;
   return (
     <>
       <Circle
@@ -120,7 +112,7 @@ function ViewMarker({
         strokeWidth={2}
         strokeDasharray={uncertain ? '3,2' : undefined}
       />
-      {risk === 'potential_hazard' && !uncertain && (
+      {peer.risk_level === 'potential_hazard' && !uncertain && (
         <Polygon
           points={`${x},${y - 13} ${x - 12},${y + 10} ${x + 12},${y + 10}`}
           fill="none"

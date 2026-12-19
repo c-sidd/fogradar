@@ -1,2 +1,4 @@
 # Third-party notices
 Dependencies retain their respective licenses. The mobile scaffold and default assets originate from the official Expo blank TypeScript SDK 58 template (MIT); its license is preserved in apps/mobile/LICENSE. No external datasets have been copied. FastAPI, Pydantic, redis-py, Uvicorn, pytest and test tools are installed as dependencies. Review licenses and pin deployment images before public submission.
+
+The Android street view uses [MapLibre React Native](https://github.com/maplibre/maplibre-react-native), with the Liberty style and vector tiles served by [OpenFreeMap](https://openfreemap.org/quick_start/). Map credit belongs to [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The app displays these credits on the map. The APK does not contain an offline street dataset.

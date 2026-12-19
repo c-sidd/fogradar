@@ -2,7 +2,7 @@
   "expo": {
     "name": "FogRadar",
     "slug": "fogradar",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -18,7 +18,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "org.fogradar.mobile",
-      "versionCode": 3,
+      "versionCode": 4,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.ACCESS_BACKGROUND_LOCATION",
@@ -44,7 +44,8 @@
       "./plugins/withNetworkSecurity",
       "expo-router",
       "./plugins/withLocalSigning",
-      "./plugins/withBuildReliability"
+      "./plugins/withBuildReliability",
+      "@maplibre/maplibre-react-native"
     ],
     "scheme": "fogradar"
   }

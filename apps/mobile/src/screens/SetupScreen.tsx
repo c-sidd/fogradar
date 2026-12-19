@@ -100,7 +100,9 @@ export function SetupScreen({
         Starting requests foreground location access and shares GPS, speed,
         heading and accuracy with the backend. Tokens stay in memory. Tracking
         stops when you end the session or leave the app. Keep the app open;
-        background tracking is not supported.
+        background tracking is not supported. The street view loads map tiles
+        for your area from OpenFreeMap. Switch to Radar only to stop loading
+        tiles.
       </Text>
       {message && (
         <Text accessibilityRole="alert" style={ui.error}>

@@ -107,3 +107,9 @@ A phone user reported startup ending with the foreground warning. The previous i
 Typecheck, lint and all 13 mobile tests passed. The added regression test simulates the permission activity pausing the app, checks that permission grant alone creates no server session, and checks that leaving the app after a foreground start still closes the socket and GPS watcher and revokes the session. AWS readiness returned HTTPS 200, and the updated mobile controller discovered two isolated synthetic peers over HTTPS/WSS. The Android permission UI and physical GPS retest remain pending.
 
 The ARM64 update v0.1.2 (versionCode 3) assembled successfully, passed package verification, and matched the v0.1.1 signing certificate. The public GitHub APK download matched the verified local file size and SHA-256. No device was connected over ADB for an install or GPS retest. See the [APK record](ANDROID_APK.md) and [one-phone GPS check](TWO_PHONE_TEST.md#gps-check-with-one-phone).
+
+## Android street map
+
+Added an Android street basemap behind the live radar using MapLibre and OpenFreeMap. The centered phone marker follows GPS, the dashed outline uses the selected radius, and nearby pins use the snapshot's distance and bearing. The classic radar is available from the screen and covers missing GPS, map errors and simulation. The map requests tiles for the visible area. No backend protocol change is needed.
+
+Typecheck, lint and 14 mobile tests passed, including map projection direction, distance scaling, wraparound, snapshot anchoring and suppression of pins when awareness is unavailable. The map provider returned its style, road layers, attribution and sample road tile for public example coordinates. The mobile networking smoke test passed against AWS with synthetic participants. On-device map rendering and GPS-follow behavior remain pending.

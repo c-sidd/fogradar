@@ -5,6 +5,7 @@ import { normalizeUrl, parseSnapshot, toTelemetry } from '../services/protocol';
 export interface SessionState {
   phase: 'idle' | 'checking-permission' | 'starting' | 'active';
   snapshot: Snapshot | null;
+  snapshotFix: Fix | null;
   fix: Fix | null;
   message: string | null;
   lastSnapshotAt: number | null;
@@ -16,6 +17,7 @@ export interface ApiPort {
 const initial = (): SessionState => ({
   phase: 'idle',
   snapshot: null,
+  snapshotFix: null,
   fix: null,
   message: null,
   lastSnapshotAt: null,
@@ -33,6 +35,7 @@ export class SessionController {
   private sequence = 0;
   private lastSent = 0;
   private lastFixTime = 0;
+  private lastSentFix: Fix | null = null;
   private foreground = true;
   constructor(
     private api: ApiPort,
@@ -102,7 +105,11 @@ export class SessionController {
             if (message.type === 'vehicles.snapshot') {
               const snapshot = parseSnapshot(value);
               if (snapshot.environment !== setup.environment) throw new Error();
-              this.update({ snapshot, lastSnapshotAt: this.now() });
+              this.update({
+                snapshot,
+                snapshotFix: this.lastSentFix,
+                lastSnapshotAt: this.now(),
+              });
             } else if (message.type === 'error') {
               // Do not render arbitrary server payloads or location values.
               this.update({
@@ -161,6 +168,7 @@ export class SessionController {
             this.sequence++;
             this.lastSent = now;
             this.lastFixTime = fix.timestamp;
+            this.lastSentFix = fix;
             this.update({ message: null });
           } catch {
             void this.stop(
@@ -215,6 +223,7 @@ export class SessionController {
       setup = this.setup;
     this.credentials = undefined;
     this.setup = undefined;
+    this.lastSentFix = null;
     this.update({ ...initial(), message });
     if (credentials && setup)
       await this.api.end(setup.baseUrl, credentials).catch(() => {

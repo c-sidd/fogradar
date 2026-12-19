@@ -7,6 +7,12 @@ import {
   toTelemetry,
 } from '../src/services/protocol';
 import { radarPoint } from '../src/utils/radar';
+import {
+  discoveryRing,
+  offsetLocation,
+  peerMapFeatures,
+  roadMapZoom,
+} from '../src/utils/roadMap';
 import type { Credentials, Fix, Setup } from '../src/types/protocol';
 const setup: Setup = {
   baseUrl: 'https://example.test',
@@ -136,6 +142,21 @@ test('radar bearing math is north-up and clamps range', () => {
   assert.deepEqual(radarPoint(500, 0, 500, 150), { x: 150, y: 0 });
   assert.equal(radarPoint(1000, 90, 500, 150).x, 300);
 });
+test('street radar projects north and east in metres and wraps the date line', () => {
+  const [east, eastLat] = offsetLocation([0, 0], 500, 90);
+  const [northLng, north] = offsetLocation([0, 0], 500, 0);
+  assert.ok(Math.abs(east - 0.0044966) < 0.000001);
+  assert.ok(Math.abs(north - 0.0044966) < 0.000001);
+  assert.ok(Math.abs(eastLat) < 0.000001 && Math.abs(northLng) < 0.000001);
+  assert.ok(offsetLocation([179.999, 0], 500, 90)[0] < -179.99);
+  const ring = discoveryRing([179.999, 0], 500).features[0].geometry
+    .coordinates;
+  assert.ok(ring.every(([lng]) => Math.abs(lng - 179.999) < 0.01));
+  assert.ok(
+    Math.abs(roadMapZoom(0, 360, 500) - roadMapZoom(0, 360, 1000) - 1) <
+      0.000001,
+  );
+});
 test('sends valid fixes once per second, heartbeat, and stops all resources', async () => {
   const h = harness();
   await h.controller.start(setup);
@@ -150,6 +171,11 @@ test('sends valid fixes once per second, heartbeat, and stops all resources', as
     assert.deepEqual(h.sent.at(-1), { type: 'heartbeat.ping' });
     h.receive(snapshot);
     assert.ok(h.controller.state.snapshot);
+    assert.equal(h.controller.state.snapshotFix?.timestamp, 11000);
+    // A newer local fix can move the camera before the next server snapshot.
+    h.setNow(12000);
+    h.emit({ ...fix, timestamp: 12000 });
+    assert.equal(h.controller.state.snapshotFix?.timestamp, 11000);
     h.setNow(15000);
     h.controller.tick();
     assert.equal(h.controller.state.snapshot, null);
@@ -281,6 +307,21 @@ test('hazard snapshots accept typed conditions and reject invalid estimates', ()
     parseSnapshot({ ...snapshot, connected_vehicle_count: 1, vehicles: [peer] })
       .vehicles[0].hazards[0].kind,
     'potential_collision',
+  );
+  const visible = parseSnapshot({
+    ...snapshot,
+    connected_vehicle_count: 1,
+    vehicles: [peer],
+  });
+  assert.equal(
+    peerMapFeatures([77, 28], visible).features[0].properties?.label,
+    '1',
+  );
+  assert.equal(peerMapFeatures(null, visible).features.length, 0);
+  assert.equal(
+    peerMapFeatures([77, 28], { ...visible, awareness_status: 'poor_gps' })
+      .features.length,
+    0,
   );
   assert.throws(() =>
     parseSnapshot({

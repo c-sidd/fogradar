@@ -1,8 +1,9 @@
 import { HazardNotice } from '../components/HazardNotice';
 import { useKeepAwake } from 'expo-keep-awake';
-import { ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, ScrollView, Text, View } from 'react-native';
 import { Action } from '../components/Action';
-import { Radar } from '../components/Radar';
+import { StreetRadar } from '../components/StreetRadar';
 import { SessionState } from '../stores/session';
 import { Setup } from '../types/protocol';
 import { colors, ui } from '../theme';
@@ -22,6 +23,9 @@ export function RadarScreen({
   onEnd: () => void;
 }) {
   useKeepAwake();
+  const [showStreets, setShowStreets] = useState(true);
+  const streetsAvailable =
+    Platform.OS === 'android' && setup.environment === 'live';
   const snapshot = state.snapshot;
   const available = snapshot?.awareness_status === 'available';
   const heading = state.fix?.heading;
@@ -34,7 +38,20 @@ export function RadarScreen({
           : 'LIVE SESSION'}{' '}
         · NORTH UP
       </Text>
-      <Text style={ui.title}>FogRadar</Text>
+      <View
+        style={[
+          ui.row,
+          { justifyContent: 'space-between', alignItems: 'center' },
+        ]}
+      >
+        <Text style={ui.title}>FogRadar</Text>
+        {streetsAvailable && (
+          <Action
+            label={showStreets ? 'Radar only' : 'Show streets'}
+            onPress={() => setShowStreets(!showStreets)}
+          />
+        )}
+      </View>
       <View style={ui.card}>
         <Text
           accessibilityRole="alert"
@@ -49,6 +66,21 @@ export function RadarScreen({
           Only participating devices. No obstacle detection or lane positioning.
         </Text>
       </View>
+      <StreetRadar
+        enabled={streetsAvailable && showStreets}
+        fix={state.fix}
+        snapshotFix={state.snapshotFix}
+        snapshot={snapshot}
+        radius={setup.radius}
+        heading={
+          typeof heading === 'number' &&
+          Number.isFinite(heading) &&
+          heading >= 0 &&
+          heading < 360
+            ? heading
+            : null
+        }
+      />
       <View style={ui.row}>
         <View style={[ui.card, { flex: 1 }]}>
           <Text style={ui.title}>
@@ -65,16 +97,6 @@ export function RadarScreen({
           <Text style={ui.muted}>nearby participants</Text>
         </View>
       </View>
-      <Radar
-        snapshot={snapshot}
-        heading={
-          typeof heading === 'number' &&
-          Number.isFinite(heading) &&
-          heading >= 0
-            ? heading
-            : null
-        }
-      />
       <Text style={ui.muted}>
         GPS uncertainty:{' '}
         {state.fix?.accuracy != null
