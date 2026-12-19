@@ -1,32 +1,112 @@
-# FogRadar â€” See beyond the fog
-Winter Hacks 2026 cooperative smartphone road-awareness prototype.
+# FogRadar
 
-Participating phones share location and movement through an AWS-hosted backend. Nearby participants appear on a driver-centred radar. The backend implements expiring sessions, validated WebSocket telemetry and Redis-backed nearby discovery. The Android-first Expo app implements session setup, foreground GPS and a connected live radar. A configurable hazard engine and isolated seven-scenario simulator are implemented. The backend is deployed on a single AWS EC2 t3.micro with trusted HTTPS/WSS.
+**See beyond the fog.** A Winter Hacks 2026 cooperative road-awareness prototype.
 
-## Layout
-- `apps/mobile/`: Android-first Expo/TypeScript application.
-- `apps/simulator/`: isolated synthetic traffic console and CLI.
-- `backend/`: modular FastAPI, Redis GEO and WebSocket service.
-- `infrastructure/`: deployment configuration.
-- `docs/`: architecture, contracts, safety and verification records.
+FogRadar lets participating Android phones share fresh GPS and movement data through an AWS backend. A north-up radar shows nearby participants and highlights potential hazards estimated from their shared telemetry.
 
-## Scope
-Core: sessions, validated telemetry, nearby discovery at 500 m / 1 km, radar, prototype hazard estimation and reproducible simulations. A minimal EC2 deployment uses Docker logs/stats and default EC2 CloudWatch metrics.
+## Download the Android demo
 
-## Safety
-FogRadar is an experimental cooperative road-awareness prototype. It displays information from participating devices only and does not detect every vehicle or obstacle. It is not a certified collision-avoidance system or a substitute for safe driving practices.
+**[Download FogRadar APK v0.1.1](https://github.com/c-sidd/fogradar/releases/download/v0.1.1/FogRadar-0.1.1.apk)**
 
-See [architecture](docs/ARCHITECTURE.md), [protocol](docs/API_PROTOCOL.md), [test results](docs/TEST_RESULTS.md) and [AI disclosure](AI_USAGE.md).
+[Release notes and checksum](https://github.com/c-sidd/fogradar/releases/tag/v0.1.1) · [Two-phone testing guide](docs/TWO_PHONE_TEST.md) · [APK verification record](docs/ANDROID_APK.md)
 
-## Run the backend
-See [backend setup and verification](backend/README.md). With Docker Desktop running: `docker compose up --build -d`. API docs: http://localhost:8000/docs .
+- Signed standalone **ARM64** APK, approximately **32 MB**; minimum Android API 24.
+- No Expo Go, Metro server or shared Wi-Fi network required. Both phones need internet.
+- Preconfigured backend: **https://13.232.160.232**. [Check readiness](https://13.232.160.232/ready) before testing.
+- Foreground precise location only. Leaving the app ends the session.
 
-## Android application
-See [mobile setup](apps/mobile/README.md) for development builds, device networking and verification. Native device testing is pending.
-For the standalone AWS-connected release, see [APK build and package verification](docs/ANDROID_APK.md) and [two-phone installation/testing](docs/TWO_PHONE_TEST.md).
+The backend is a temporary hackathon deployment. Its public IP can change after EC2 stop/start, and the service may be taken down after the event. Package checks passed; physical-phone installation, GPS and two-phone behavior still need validation.
 
-## Safe hazard simulation
-See [simulator CLI and local console](apps/simulator/README.md) and [hazard rules](docs/HAZARD_ENGINE.md). All scenario traffic is synthetic and isolated from live sessions.
+## Why we built it
 
-## EC2 deployment
-Running at **https://13.232.160.232** with public IP TLS and WSS. [Deployment, monitoring and cleanup](infrastructure/aws/README.md); [actual AWS verification](docs/AWS_DEPLOYMENT_VERIFICATION.md). Mobile networking and synthetic scenarios passed over AWS; physical-phone testing remains pending.
+Low visibility makes it harder to understand what is happening ahead. FogRadar explores whether nearby participating phones can provide an additional view of shared movement, with explicit uncertainty when telemetry becomes old or GPS accuracy is poor.
+
+This is a cooperative prototype: it cannot see vehicles that are not participating, identify lanes, detect every obstacle or certify that a road is clear.
+
+## What works in the MVP
+
+- **Session setup:** vehicle type, 500 m / 1 km discovery range and temporary session credentials.
+- **Foreground GPS:** position, speed, heading and accuracy, with fresh-fix validation and bounded upload cadence.
+- **Live radar:** authenticated WebSocket updates and Redis GEO nearby discovery.
+- **Potential hazard estimates:** stationary vehicles, sudden braking and collision risk from motion history.
+- **Uncertainty handling:** stale/poor GPS indicators and expiring participant data.
+- **Safe simulation:** seven reproducible synthetic scenarios, isolated from live sessions.
+- **Minimal AWS deployment:** one Ubuntu EC2 instance, Docker Compose, trusted HTTPS/WSS, private Redis, Docker logs/stats and default EC2 CloudWatch metrics.
+
+Voice alerts, background tracking, lane positioning and automotive safety validation are outside the current MVP.
+
+## Try it with two phones
+
+1. Install the same APK on both current-generation ARM64 Android phones.
+2. Open backend readiness in each phone's browser and confirm there is no certificate warning.
+3. In FogRadar, choose **car** on A and **truck** on B, select **500 m**, and leave **Isolated simulation session OFF**.
+4. Start both sessions and grant precise location while using the app.
+5. Keep both apps visible outdoors, safely 20–50 m apart. Wait for valid GPS/speed and check that each phone discovers the other.
+6. End B's session or disconnect its network, then check removal/staleness on A. Restore connectivity and start a fresh session on B.
+
+Test while parked or on foot. Use the simulator for deterministic hazard scenarios. See the [step-by-step guide](docs/TWO_PHONE_TEST.md) for expected results and troubleshooting.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Android phone A: Expo / GPS] -->|HTTPS sessions + WSS telemetry| C[Caddy: trusted TLS]
+    B[Android phone B: Expo / GPS] -->|HTTPS sessions + WSS telemetry| C
+    C --> F[FastAPI: sessions, discovery, hazard engine]
+    F --> R[(Redis: expiring sessions and GEO)]
+    S[Synthetic simulator: isolated namespace] -->|HTTPS / WSS| C
+```
+
+| Area | Stack |
+|---|---|
+| Android | Expo SDK 58, React Native, TypeScript, Expo Location, SVG radar |
+| Backend | Python, FastAPI, WebSockets, Redis GEO |
+| Hazard engine | Configurable motion-history heuristics; SI units |
+| Hosting | AWS EC2, Ubuntu 24.04, Docker Compose, Caddy |
+| Monitoring | Docker logs/stats and basic EC2 CloudWatch metrics |
+
+## Run locally
+
+With Docker Desktop running, from the repository root:
+
+```sh
+docker compose up --build -d
+```
+
+The API documentation is available at http://localhost:8000/docs. Local service ports bind to loopback; a laptop LAN address alone does not expose the backend to phones.
+
+- [Backend setup](backend/README.md)
+- [Mobile development and builds](apps/mobile/README.md)
+- [Simulator CLI and console](apps/simulator/README.md) — enable backend simulation as documented before running scenarios
+- [AWS deployment, monitoring and cleanup](infrastructure/aws/README.md)
+
+## Verification and current limits
+
+- **50 Python tests** passed at the deployed-backend stage.
+- **12 mobile tests**, TypeScript checks and lint passed for the APK release.
+- All **seven synthetic scenarios** passed through the AWS deployment.
+- The exact mobile session/API/WebSocket code discovered two synthetic participants over trusted AWS HTTPS/WSS.
+- The APK passed signature, ZIP-alignment, manifest/permission, embedded-bundle and backend-origin checks.
+
+These are functional and synthetic results. The emulator did not reach a usable state, and successful APK installation/launch, real GPS, two-phone discovery, road trials and load targets remain unverified.
+
+See [test results](docs/TEST_RESULTS.md), [AWS verification](docs/AWS_DEPLOYMENT_VERIFICATION.md), [simulation results](docs/SIMULATION_RESULTS.md) and [hazard rules](docs/HAZARD_ENGINE.md).
+
+## Repository map
+
+```text
+apps/mobile/       Android app: screens, session store, GPS and networking services
+apps/simulator/    Synthetic scenarios and local console
+backend/          FastAPI, Redis storage, discovery and hazard engine
+infrastructure/   AWS deployment and cleanup tooling
+scripts/          Android build and package-verification helpers
+docs/             Architecture, protocol, verification and testing guides
+```
+
+[Architecture](docs/ARCHITECTURE.md) · [API protocol](docs/API_PROTOCOL.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## Safety and AI disclosure
+
+FogRadar displays participating devices only. An empty radar does not mean an empty road. Stale or inaccurate GPS is uncertain. This experimental prototype is not a certified collision-avoidance system or a substitute for safe driving.
+
+OpenAI Codex assisted with implementation, tests, deployment and documentation. The user supplied the project specification. See [AI_USAGE.md](AI_USAGE.md) for disclosure and the verification records for what was actually tested.

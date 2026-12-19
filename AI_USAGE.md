@@ -14,3 +14,5 @@ Codex deployed the committed backend on the user-authorized local AWS profile (n
 Codex assisted with standalone Android release configuration, private local signing, reproducible build/package-verification scripts and the two-phone controlled test guide. Actual APK and hardware verification status is recorded in docs/TEST_RESULTS.md; synthetic networking checks are not phone GPS tests.
 
 Codex assembled and inspected the final ARM64 APK on December 18, 2026: signing, manifest/permissions, ZIP alignment, standalone bundle and embedded AWS endpoint checks passed. Typecheck/lint, 12 mobile tests and the synthetic mobile-code AWS connection check passed. The emulator did not yield a usable device; no successful installation, launch or physical two-phone/GPS test is claimed. Only public checksums/certificate fingerprints are documented; private signing material stays ignored.
+
+Codex prepared the initial public hackathon README and GitHub publishing/release handoff on December 20, 2026. The README links the signed APK and explicitly distinguishes synthetic/package verification from pending phone tests.
