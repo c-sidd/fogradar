@@ -14,11 +14,9 @@ export function useSession() {
     controller.getSnapshot,
   );
   useEffect(() => {
+    controller.setForeground(AppState.currentState === 'active');
     const appState = AppState.addEventListener('change', (status) => {
-      if (status !== 'active' && controller.state.phase !== 'idle')
-        void controller.stop(
-          'Session ended when the app left the foreground. Restart while parked.',
-        );
+      controller.setForeground(status === 'active');
     });
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (controller.state.phase === 'idle') return false;

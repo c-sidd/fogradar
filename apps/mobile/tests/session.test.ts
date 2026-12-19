@@ -38,7 +38,8 @@ function harness() {
   let disconnected = () => {};
   const sent: unknown[] = [];
   const location = {
-    permission: async () => {},
+    permission: async (): Promise<'already-granted' | 'newly-granted'> =>
+      'already-granted',
     watch: async (cb: typeof onFix) => {
       onFix = cb;
       return () => {
@@ -215,6 +216,36 @@ test('denied permissions never create a remote session', async () => {
   await h.controller.start(setup);
   assert.equal(created, false);
   assert.equal(h.controller.state.phase, 'idle');
+});
+test('permission activity pauses startup without sharing until a new foreground tap', async () => {
+  const h = harness();
+  let grant!: (value: 'newly-granted') => void;
+  let created = 0;
+  h.location.permission = () =>
+    new Promise((resolve) => {
+      grant = resolve;
+    });
+  h.api.create = async () => {
+    created++;
+    return credentials;
+  };
+  const pending = h.controller.start(setup);
+  h.controller.setForeground(false);
+  assert.equal(h.controller.getSnapshot().phase, 'checking-permission');
+  grant('newly-granted');
+  await pending;
+  assert.match(h.controller.getSnapshot().message ?? '', /Tap Start session/);
+  await h.controller.start(setup);
+  assert.equal(created, 0);
+
+  h.controller.setForeground(true);
+  h.location.permission = async () => 'already-granted';
+  await h.controller.start(setup);
+  assert.equal(created, 1);
+  assert.equal(h.controller.getSnapshot().phase, 'active');
+  h.controller.setForeground(false);
+  assert.equal(h.controller.getSnapshot().phase, 'idle');
+  assert.deepEqual(h.counts(), { removed: 1, closed: 1, deleted: 1 });
 });
 test('cross-environment snapshot stops the session', async () => {
   const h = harness();

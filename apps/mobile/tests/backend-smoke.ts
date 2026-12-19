@@ -18,7 +18,7 @@ async function run() {
       new SessionController(
         new SessionApi(),
         {
-          permission: async () => {},
+          permission: async () => 'already-granted',
           watch: async (onFix) => {
             const emit = () =>
               onFix({

@@ -99,3 +99,9 @@ The temporary emulator boot attempt did not yield a usable device; the final ADB
 ## GitHub publication — December 20, 2026
 
 The project history was pushed to `c-sidd/fogradar` on `main`, preserving the staged commits. A full-history credential-pattern scan passed and found no historical private deployment/signing file paths. The hackathon README's relative documentation links were checked. GitHub release `v0.1.1` contains the APK and checksum as release assets; signing material remains local and ignored. An unauthenticated download of the public APK returned 31,699,219 bytes and SHA-256 `ea2554deb06687194984b86d7fe38cfb0a677e71ec7c5bd066bde9c1a586f6d3`, matching the verified local artifact. The published README contained that download link. AWS readiness returned HTTPS 200 with `{"status":"ready"}`. No physical-device or new application-test results are implied by publication.
+
+## Android permission startup fix
+
+A phone user reported startup ending with the foreground warning. The previous implementation applied that check while requesting location permission. Android can temporarily report the app as backgrounded during a system activity. The new flow finishes first-time permission setup in isolation and requires a foreground Start session tap before creating a server session. The GPS watcher skips Android's optional accuracy settings prompt, and the radar shows separate GPS-fix and server-update times.
+
+Typecheck, lint and all 13 mobile tests passed. The added regression test simulates the permission activity pausing the app, checks that permission grant alone creates no server session, and checks that leaving the app after a foreground start still closes the socket and GPS watcher and revokes the session. AWS readiness returned HTTPS 200, and the updated mobile controller discovered two isolated synthetic peers over HTTPS/WSS. The Android permission UI and physical GPS retest remain pending.

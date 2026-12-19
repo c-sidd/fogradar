@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { Fix } from '../types/protocol';
 export interface LocationPort {
-  permission(): Promise<void>;
+  permission(): Promise<'already-granted' | 'newly-granted'>;
   watch(
     onFix: (fix: Fix) => void,
     onError: (message: string) => void,
@@ -9,13 +9,18 @@ export interface LocationPort {
 }
 export const gps: LocationPort = {
   async permission() {
-    const permission = await Location.requestForegroundPermissionsAsync();
+    const current = await Location.getForegroundPermissionsAsync();
+    const permission =
+      current.granted || !current.canAskAgain
+        ? current
+        : await Location.requestForegroundPermissionsAsync();
     if (permission.status !== 'granted')
       throw new Error(
         'Location permission is required. Enable it in Android settings, then try again.',
       );
     if (!(await Location.hasServicesEnabledAsync()))
       throw new Error('Turn on Android location services, then try again.');
+    return current.granted ? 'already-granted' : 'newly-granted';
   },
   async watch(onFix, onError) {
     const subscription = await Location.watchPositionAsync(
@@ -23,6 +28,8 @@ export const gps: LocationPort = {
         accuracy: Location.Accuracy.High,
         timeInterval: 1000,
         distanceInterval: 0,
+        // Android's GPS settings activity would interrupt an active session.
+        mayShowUserSettingsDialog: false,
       },
       (value) => {
         onFix({

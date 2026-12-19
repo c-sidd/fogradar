@@ -1,21 +1,28 @@
 import { APP_VERSION } from '../config/app';
 import { ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { Action } from '../components/Action';
+import type { SessionState } from '../stores/session';
 import { Setup, VehicleType } from '../types/protocol';
 import { colors, ui } from '../theme';
 export function SetupScreen({
   setup,
   onChange,
   onStart,
-  busy,
+  phase,
   message,
 }: {
   setup: Setup;
   onChange: (setup: Setup) => void;
   onStart: () => void;
-  busy: boolean;
+  phase: Exclude<SessionState['phase'], 'active'>;
   message: string | null;
 }) {
+  const busy = phase !== 'idle';
+  const startLabel = {
+    idle: 'Start session',
+    'checking-permission': 'Checking location access…',
+    starting: 'Connecting…',
+  }[phase];
   return (
     <ScrollView
       contentContainerStyle={ui.content}
@@ -100,12 +107,7 @@ export function SetupScreen({
           {message}
         </Text>
       )}
-      <Action
-        label={busy ? 'Connecting…' : 'Start session'}
-        selected
-        disabled={busy}
-        onPress={onStart}
-      />
+      <Action label={startLabel} selected disabled={busy} onPress={onStart} />
     </ScrollView>
   );
 }

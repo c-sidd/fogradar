@@ -80,7 +80,13 @@ export function RadarScreen({
         {state.fix?.accuracy != null
           ? `±${Math.round(state.fix.accuracy)} m`
           : 'unknown'}{' '}
-        · Last update{' '}
+        · GPS fix{' '}
+        {state.fix
+          ? new Date(state.fix.timestamp).toLocaleTimeString()
+          : 'unavailable'}
+      </Text>
+      <Text style={ui.muted}>
+        Radar update{' '}
         {state.lastSnapshotAt !== null && snapshot
           ? new Date(state.lastSnapshotAt).toLocaleTimeString()
           : 'unavailable'}

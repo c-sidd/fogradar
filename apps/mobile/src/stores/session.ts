@@ -3,7 +3,7 @@ import { LocationPort } from '../services/location';
 import { OpenSocket, SocketPort } from '../services/socket';
 import { normalizeUrl, parseSnapshot, toTelemetry } from '../services/protocol';
 export interface SessionState {
-  phase: 'idle' | 'starting' | 'active';
+  phase: 'idle' | 'checking-permission' | 'starting' | 'active';
   snapshot: Snapshot | null;
   fix: Fix | null;
   message: string | null;
@@ -33,6 +33,7 @@ export class SessionController {
   private sequence = 0;
   private lastSent = 0;
   private lastFixTime = 0;
+  private foreground = true;
   constructor(
     private api: ApiPort,
     private location: LocationPort,
@@ -50,18 +51,40 @@ export class SessionController {
     this.state = { ...this.state, ...values };
     this.listeners.forEach((fn) => fn());
   }
+  setForeground(foreground: boolean) {
+    this.foreground = foreground;
+    if (
+      !foreground &&
+      (this.state.phase === 'starting' || this.state.phase === 'active')
+    ) {
+      void this.stop(
+        'Session ended when the app left the foreground. Restart while parked.',
+      );
+    }
+  }
   async start(input: Setup, allowHttp = false) {
-    if (this.state.phase !== 'idle') return;
+    if (this.state.phase !== 'idle' || !this.foreground) return;
     const generation = ++this.generation;
-    this.update({ ...initial(), phase: 'starting' });
+    this.update({ ...initial(), phase: 'checking-permission' });
     try {
       const setup = {
         ...input,
         baseUrl: normalizeUrl(input.baseUrl, allowHttp),
       };
-      this.setup = setup;
-      await this.location.permission();
+      const permission = await this.location.permission();
       if (generation !== this.generation) return;
+      // Wait for an explicit tap after Android's permission activity. It can
+      // resolve while the app is paused, before React Native delivers resume.
+      if (permission === 'newly-granted' || !this.foreground) {
+        this.update({
+          phase: 'idle',
+          message:
+            'Location access is ready. Tap Start session to open the radar.',
+        });
+        return;
+      }
+      this.setup = setup;
+      this.update({ phase: 'starting' });
       const credentials = await this.api.create(setup);
       if (generation !== this.generation) {
         await this.api.end(setup.baseUrl, credentials).catch(() => {});

@@ -16,8 +16,14 @@ The APK's checksum, signing-certificate fingerprint, supported Android/API versi
 - Open FogRadar. Backend address should already be **https://13.232.160.232**. Use the numeric IP, not the AWS-generated hostname, because the public certificate covers the IP.
 - Select car on phone A and truck on phone B so you can recognize the other participant. Choose 500 m on both.
 - Leave **Isolated simulation session OFF** on both phones. A phone in live mode cannot see a phone in simulation mode.
-- Tap Start session. Grant **precise location** while using the app. Background/Always permission is not required. If you previously denied access, enable foreground precise access in Android Settings → Apps → FogRadar → Permissions (labels vary by phone).
+- Tap **Start session**. On the first run, grant **precise location** while using the app, then tap **Start session** again when FogRadar shows that location access is ready. The app waits for that tap before connecting or tracking. If you previously denied access, enable foreground precise access in Android Settings → Apps → FogRadar → Permissions.
 - Keep both apps visible on the radar screen. The app keeps the screen awake only during an active session. Leaving the app deliberately ends tracking and requires a fresh session.
+
+## GPS check with one phone
+
+Start one live session outdoors and keep FogRadar on screen. The circular radar shows your phone at its center. **GPS fix** should update as the phone receives locations, and **GPS uncertainty** should show a value in metres. **Radar update** shows the time of the latest backend snapshot. Walk a few metres on foot in a safe area if speed is initially unavailable. Once the GPS fix and speed are accepted, the live status should appear. Expect zero nearby participants with only one phone. Markers represent other participants, and the radar has no route or turn-by-turn directions.
+
+If the older v0.1.1 build shows **Session ended when the app left the foreground** during the permission prompt, give FogRadar precise location access in Android Settings first. Reopen FogRadar and start again with the app visible.
 
 ## 1 — Discovery (required)
 Place the phones 20–50 m apart in a safe open location with good sky visibility; do not infer GPS lanes or exact short-range spacing. Allow time for GPS to settle.

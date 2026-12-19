@@ -36,12 +36,12 @@ export default function App() {
               onStart={() => {
                 void controller.start(setup, __DEV__);
               }}
-              busy={state.phase === 'starting'}
+              phase={state.phase}
               message={state.message}
             />
-            {state.phase === 'starting' && (
+            {state.phase !== 'idle' && (
               <Action
-                label="Cancel connection"
+                label="Cancel"
                 onPress={() => {
                   void controller.stop();
                 }}
