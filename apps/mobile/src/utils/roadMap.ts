@@ -6,7 +6,16 @@ export type MapCoordinate = [longitude: number, latitude: number];
 const EARTH_RADIUS_M = 6_371_008.8;
 const MERCATOR_RADIUS_M = 6_378_137;
 const MAX_MAP_LATITUDE = 85.05112878;
+const STREET_ACCURACY_LIMIT_M = 25;
 const DEGREES = 180 / Math.PI;
+
+export function hasStreetAccuracy(fix: Fix | null) {
+  return (
+    fix?.accuracy != null &&
+    fix.accuracy >= 0 &&
+    fix.accuracy <= STREET_ACCURACY_LIMIT_M
+  );
+}
 
 export function mapCoordinate(fix: Fix | null): MapCoordinate | null {
   if (
@@ -98,22 +107,28 @@ export function peerMapFeatures(
   if (!observer || snapshot?.awareness_status !== 'available')
     return collection;
 
-  collection.features = snapshot.vehicles.map((peer) => ({
-    type: 'Feature',
-    // The snapshot's distance and bearing are relative to the observing phone.
-    // Keep that frame fixed while the camera follows the latest GPS fix.
-    geometry: {
-      type: 'Point',
-      coordinates: offsetLocation(observer, peer.distance_m, peer.bearing_deg),
-    },
-    properties: {
-      label:
-        peer.stale || peer.uncertain
-          ? ''
-          : `${Math.round(peer.speed_mps * 3.6)} km/h`,
-      color: peerMarkerColor(peer),
-      opacity: peer.stale || peer.uncertain ? 0.55 : 1,
-    },
-  }));
+  collection.features = snapshot.vehicles
+    .filter(
+      (peer) =>
+        !peer.stale &&
+        !peer.uncertain &&
+        peer.accuracy_m <= STREET_ACCURACY_LIMIT_M,
+    )
+    .map((peer) => ({
+      type: 'Feature',
+      // Keep the snapshot's reference point while the camera follows newer GPS.
+      geometry: {
+        type: 'Point',
+        coordinates: offsetLocation(
+          observer,
+          peer.distance_m,
+          peer.bearing_deg,
+        ),
+      },
+      properties: {
+        label: `${Math.round(peer.speed_mps * 3.6)} km/h`,
+        color: peerMarkerColor(peer),
+      },
+    }));
   return collection;
 }

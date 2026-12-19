@@ -22,3 +22,5 @@ Codex assisted with the Android permission startup fix, a regression test for fo
 Codex assisted with the Android street map, approximate peer marker projection, and map and radar testing guidance. Map tiles and attribution are credited in `THIRD_PARTY_NOTICES.md`. Evidence and physical-device test status are recorded in `docs/TEST_RESULTS.md`.
 
 Codex assisted with the full-screen Android layout, persistent map viewport during GPS gaps, speed labels on peer dots, and the associated test and APK update.
+
+Codex assisted with the simplified release setup, precise location checks, and the compatible observer sequence field. The updated FastAPI service was deployed to the existing EC2 instance and checked using synthetic speeds and a live session without GPS telemetry.

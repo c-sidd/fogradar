@@ -10,6 +10,7 @@ import { StreetRadar } from '../components/StreetRadar';
 import { colors, ui } from '../theme';
 import type { SessionState } from '../stores/session';
 import type { Radius } from '../types/protocol';
+import { hasStreetAccuracy } from '../utils/roadMap';
 
 interface Props {
   state: SessionState;
@@ -34,7 +35,7 @@ export function StreetSessionScreen({
   const [mapReady, setMapReady] = useState(false);
   const markMapReady = useCallback(() => setMapReady(true), []);
   const insets = useSafeAreaInsets();
-  const gpsFresh = state.fix !== null;
+  const gpsFresh = hasStreetAccuracy(state.fix);
   const available =
     gpsFresh && state.snapshot?.awareness_status === 'available';
   const hazards = available
@@ -45,8 +46,16 @@ export function StreetSessionScreen({
   const hazard =
     hazards?.find((item) => item.severity === 'potential_hazard') ??
     hazards?.[0];
+  const accuracy = state.fix?.accuracy;
+  const positionStatus = state.mapCenter
+    ? 'last known position'
+    : 'waiting for a better fix';
   const displayStatus =
-    !gpsFresh && state.mapCenter ? 'GPS paused · last known position' : status;
+    state.fix && !gpsFresh
+      ? `Low GPS accuracy · ${positionStatus}`
+      : !state.fix && state.mapCenter
+        ? 'GPS paused · last known position'
+        : status;
 
   return (
     <View style={ui.screen}>
@@ -84,6 +93,11 @@ export function StreetSessionScreen({
             >
               {displayStatus}
             </Text>
+            {accuracy != null && Number.isFinite(accuracy) && accuracy >= 0 && (
+              <Text style={styles.creditText}>
+                GPS accuracy ±{Math.round(accuracy)} m
+              </Text>
+            )}
             {hazard && <HazardNotice hazard={hazard} />}
           </View>
         </View>

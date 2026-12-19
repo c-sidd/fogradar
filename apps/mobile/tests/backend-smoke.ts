@@ -13,22 +13,28 @@ async function run() {
     radius: 500,
     environment: 'simulation',
   };
+  const speeds = [0, 10];
   const controllers = [28.6692, 28.6702].map(
-    (latitude) =>
+    (latitude, index) =>
       new SessionController(
         new SessionApi(),
         {
           permission: async () => 'already-granted',
           watch: async (onFix) => {
-            const emit = () =>
+            const started = Date.now();
+            const emit = () => {
+              const timestamp = Date.now();
               onFix({
-                timestamp: Date.now(),
-                latitude,
+                timestamp,
+                latitude:
+                  latitude +
+                  (speeds[index] * (timestamp - started)) / 111_195_000,
                 longitude: 77.4538,
                 accuracy: 5,
-                speed: 0,
+                speed: speeds[index],
                 heading: null,
               });
+            };
             emit();
             const timer = setInterval(emit, 1000);
             return () => clearInterval(timer);
@@ -51,17 +57,22 @@ async function run() {
       if (Date.now() > deadline) throw new Error('Mobile discovery timeout');
       await pause(100);
     }
-    for (const c of controllers) {
+    for (const [index, c] of controllers.entries()) {
       const snapshot = c.state.snapshot!;
       assert.equal(snapshot.environment, 'simulation');
       assert.ok(
         snapshot.vehicles[0].distance_m > 100 &&
-          snapshot.vehicles[0].distance_m < 120,
+          snapshot.vehicles[0].distance_m < 190,
       );
+      assert.equal(snapshot.vehicles[0].speed_mps, speeds[1 - index]);
       assert.equal(snapshot.vehicles[0].stale, false);
+      if (process.env.FOGRADAR_REQUIRE_OBSERVER_SEQUENCE === '1') {
+        assert.ok(snapshot.observer_sequence);
+        assert.ok(c.state.snapshotFix, 'snapshot must match a sent GPS fix');
+      }
     }
     console.log(
-      'PASS: mobile session controller/API/WebSocket discovered two synthetic participants (~111 m).',
+      'PASS: mobile networking discovered two synthetic participants and received both peer speeds (0 and 36 km/h).',
     );
   } finally {
     for (const c of controllers) await c.stop();

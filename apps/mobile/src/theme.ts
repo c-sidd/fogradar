@@ -16,13 +16,5 @@ export const ui = StyleSheet.create({
     gap: 10,
   },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  input: {
-    color: colors.text,
-    borderColor: colors.line,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    fontSize: 16,
-  },
   error: { color: colors.amber, fontSize: 16, lineHeight: 24 },
 });

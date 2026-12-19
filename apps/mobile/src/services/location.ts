@@ -18,6 +18,10 @@ export const gps: LocationPort = {
       throw new Error(
         'Location permission is required. Enable it in Android settings, then try again.',
       );
+    if (permission.android?.accuracy === 'coarse')
+      throw new Error(
+        'Turn on Use precise location in Android Settings → Apps → FogRadar → Permissions → Location.',
+      );
     if (!(await Location.hasServicesEnabledAsync()))
       throw new Error('Turn on Android location services, then try again.');
     return current.granted ? 'already-granted' : 'newly-granted';
@@ -25,7 +29,7 @@ export const gps: LocationPort = {
   async watch(onFix, onError) {
     const subscription = await Location.watchPositionAsync(
       {
-        accuracy: Location.Accuracy.High,
+        accuracy: Location.Accuracy.BestForNavigation,
         timeInterval: 1000,
         distanceInterval: 0,
         // Android's GPS settings activity would interrupt an active session.

@@ -24,6 +24,7 @@ export const snapshotSchema = z
   .object({
     type: z.literal('vehicles.snapshot'),
     timestamp: finite,
+    observer_sequence: finite.int().positive().optional(),
     radius_m: z.union([z.literal(500), z.literal(1000)]),
     environment: z.enum(['live', 'simulation']),
     connected_vehicle_count: nonnegative.int(),

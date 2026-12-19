@@ -176,6 +176,11 @@ test('sends valid fixes once per second, heartbeat, and stops all resources', as
     h.setNow(12000);
     h.emit({ ...fix, timestamp: 12000 });
     assert.equal(h.controller.state.snapshotFix?.timestamp, 11000);
+    // A snapshot may describe the first fix even after the third one was sent.
+    h.receive({ ...snapshot, observer_sequence: 1 });
+    assert.equal(h.controller.state.snapshotFix?.timestamp, 10000);
+    h.receive({ ...snapshot, observer_sequence: 99 });
+    assert.equal(h.controller.state.snapshotFix, null);
     h.setNow(15000);
     h.controller.tick();
     assert.equal(h.controller.state.snapshot, null);
@@ -213,6 +218,11 @@ test('brief GPS gaps keep the last map center until a fresh location or session 
 
     h.emit({ ...fix, timestamp: 14000, longitude: 77.001 });
     assert.equal(h.controller.getSnapshot().fix?.timestamp, 14000);
+    assert.deepEqual(h.controller.getSnapshot().mapCenter, [77.001, 28]);
+
+    h.setNow(15000);
+    h.emit({ ...fix, timestamp: 15000, longitude: 77.002, accuracy: 30 });
+    assert.equal(h.controller.getSnapshot().fix?.accuracy, 30);
     assert.deepEqual(h.controller.getSnapshot().mapCenter, [77.001, 28]);
   } finally {
     await h.controller.stop();
@@ -350,17 +360,31 @@ test('hazard snapshots accept typed conditions and reject invalid estimates', ()
     peerMapFeatures([77, 28], {
       ...visible,
       vehicles: [{ ...movingPeer, stale: true }],
-    }).features[0].properties?.label,
-    '',
+    }).features.length,
+    0,
   );
   assert.equal(
     peerMapFeatures([77, 28], {
       ...visible,
       vehicles: [{ ...movingPeer, uncertain: true }],
-    }).features[0].properties?.label,
-    '',
+    }).features.length,
+    0,
   );
   assert.equal(peerMapFeatures(null, visible).features.length, 0);
+  assert.equal(
+    peerMapFeatures([77, 28], {
+      ...visible,
+      vehicles: [{ ...movingPeer, accuracy_m: 30 }],
+    }).features.length,
+    0,
+  );
+  assert.deepEqual(
+    peerMapFeatures([77, 28], {
+      ...visible,
+      vehicles: [visible.vehicles[0], movingPeer],
+    }).features.map((point) => point.properties?.label),
+    ['0 km/h', '36 km/h'],
+  );
   assert.equal(
     peerMapFeatures([77, 28], { ...visible, awareness_status: 'poor_gps' })
       .features.length,

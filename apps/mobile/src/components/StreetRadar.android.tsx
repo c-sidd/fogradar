@@ -13,6 +13,7 @@ import { Radar } from './Radar';
 import { colors, ui } from '../theme';
 import {
   discoveryRing,
+  hasStreetAccuracy,
   mapCoordinate,
   peerMapFeatures,
   roadMapZoom,
@@ -72,7 +73,12 @@ function StreetMap({
   );
   const peerPoints = useMemo(
     () =>
-      peerMapFeatures(gpsFresh ? mapCoordinate(snapshotFix) : null, snapshot),
+      peerMapFeatures(
+        gpsFresh && hasStreetAccuracy(snapshotFix)
+          ? mapCoordinate(snapshotFix)
+          : null,
+        snapshot,
+      ),
     [gpsFresh, snapshotFix, snapshot],
   );
 
@@ -156,7 +162,6 @@ function StreetMap({
             paint={{
               'circle-radius': 7,
               'circle-color': ['get', 'color'],
-              'circle-opacity': ['get', 'opacity'],
               'circle-stroke-color': colors.background,
               'circle-stroke-width': 2,
             }}

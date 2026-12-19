@@ -2,9 +2,14 @@ import { Credentials, Fix, Setup, Snapshot } from '../types/protocol';
 import { LocationPort } from '../services/location';
 import { OpenSocket, SocketPort } from '../services/socket';
 import { normalizeUrl, parseSnapshot, toTelemetry } from '../services/protocol';
-import { mapCoordinate, type MapCoordinate } from '../utils/roadMap';
+import {
+  hasStreetAccuracy,
+  mapCoordinate,
+  type MapCoordinate,
+} from '../utils/roadMap';
 
 const LIVE_UPDATE_WINDOW_MS = 3000;
+const SNAPSHOT_FIX_WINDOW = 12;
 
 export interface SessionState {
   phase: 'idle' | 'checking-permission' | 'starting' | 'active';
@@ -41,7 +46,7 @@ export class SessionController {
   private sequence = 0;
   private lastSent = 0;
   private lastFixTime = 0;
-  private lastSentFix: Fix | null = null;
+  private sentFixes = new Map<number, Fix>();
   private foreground = true;
   constructor(
     private api: ApiPort,
@@ -113,7 +118,10 @@ export class SessionController {
               if (snapshot.environment !== setup.environment) throw new Error();
               this.update({
                 snapshot,
-                snapshotFix: this.lastSentFix,
+                snapshotFix:
+                  this.sentFixes.get(
+                    snapshot.observer_sequence ?? this.sequence,
+                  ) ?? null,
                 lastSnapshotAt: this.now(),
               });
             } else if (message.type === 'error') {
@@ -158,7 +166,10 @@ export class SessionController {
             Math.abs(now - fix.timestamp) < LIVE_UPDATE_WINDOW_MS &&
             (!this.state.fix || fix.timestamp >= this.state.fix.timestamp)
           ) {
-            this.update({ fix, mapCenter: center });
+            this.update({
+              fix,
+              mapCenter: hasStreetAccuracy(fix) ? center : this.state.mapCenter,
+            });
           }
           if (now - this.lastSent < 950 || fix.timestamp <= this.lastFixTime)
             return;
@@ -181,7 +192,8 @@ export class SessionController {
             this.sequence++;
             this.lastSent = now;
             this.lastFixTime = fix.timestamp;
-            this.lastSentFix = fix;
+            this.sentFixes.set(this.sequence, fix);
+            this.sentFixes.delete(this.sequence - SNAPSHOT_FIX_WINDOW);
             this.update({ message: null });
           } catch {
             void this.stop(
@@ -240,7 +252,7 @@ export class SessionController {
       setup = this.setup;
     this.credentials = undefined;
     this.setup = undefined;
-    this.lastSentFix = null;
+    this.sentFixes.clear();
     this.update({ ...initial(), message });
     if (credentials && setup)
       await this.api.end(setup.baseUrl, credentials).catch(() => {

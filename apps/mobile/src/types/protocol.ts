@@ -49,6 +49,7 @@ export interface Peer {
 export interface Snapshot {
   type: 'vehicles.snapshot';
   timestamp: number;
+  observer_sequence?: number;
   radius_m: Radius;
   environment: Environment;
   connected_vehicle_count: number;
