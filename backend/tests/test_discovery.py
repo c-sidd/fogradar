@@ -58,13 +58,16 @@ def test_two_way_discovery_range_and_disconnect(client):
     a, b = create(client), create(client)
     with client.websocket_connect("/ws/v1/vehicles") as wa:
         start(wa, a)
-        wa.send_json(telemetry(a["session_id"]))
+        wa.send_json(telemetry(a["session_id"], sequence=7))
         with client.websocket_connect("/ws/v1/vehicles") as wb:
             start(wb, b)
             wb.send_json(telemetry(b["session_id"], latitude=28.6755))  # ~700 m north
             assert snapshot(wa, 0)["vehicles"] == []
             wa.send_json({"type": "config.update", "discovery_radius_m": 1000})
-            found = snapshot(wa, 1)["vehicles"][0]
+            result = snapshot(wa, 1)
+            assert result["observer_sequence"] == 7
+            found = result["vehicles"][0]
+            assert "position" not in found
             assert found["id"] == b["session_id"]
             assert 690 < found["distance_m"] < 710
             assert found["relative_bearing_deg"] == pytest.approx(0, abs=0.01)

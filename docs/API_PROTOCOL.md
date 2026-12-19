@@ -30,6 +30,8 @@ Server sends `vehicles.snapshot` every second, including radius_m, environment, 
 
 Age uses both observation and server receipt timestamps. Peers become stale after 3 s and disappear after 10 s. Poor own GPS (>50 m) or stale own location suppresses discovery and exposes uncertainty. GEO cleanup runs periodically, with atomic removal of expired index entries. Thresholds are configurable via FOGRADAR_ environment variables.
 
+Available snapshots can include `observer_sequence`, the sequence of the recipient's own accepted telemetry used for distance and bearing. Mobile uses it to anchor peer markers to the matching recent fix while the camera follows newer GPS data. Older servers may omit the field. Older clients can ignore it, and the protocol adds no peer coordinates.
+
 Errors use `{"type":"error","code":"..."}` without echoing payloads or credentials. Invalid messages can be corrected; rate limits (5 messages/s) close with 1008. Binary frames close with 1003, oversized text (>4096 UTF-8 bytes) with 1009, Redis outage with 1011. Uvicorn must also enforce a transport-level frame limit.
 
 Sessions are intentionally ended on disconnect. Reconnection must create a new session/token; identity and sequence do not resume. Session expiry is absolute. Config changes are socket-local. Unexpected process termination relies on Redis TTL and subsequent index cleanup. Live/simulation have separate indexes; enable simulation only for controlled demonstrations.

@@ -70,6 +70,7 @@ class VehicleService:
             snapshot["awareness_status"] = "poor_gps"
             return snapshot
         snapshot["awareness_status"] = "available"
+        snapshot["observer_sequence"] = own["sequence"]
         for sid, other in await self.repository.nearby(session, own["position"]):
             age = observation_age(other, now)
             if age >= self.settings.remove_after_s:
