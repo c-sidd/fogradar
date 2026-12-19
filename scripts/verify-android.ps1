@@ -2,12 +2,17 @@ param(
     [string]$JdkPath = $env:JAVA_HOME,
     [string]$SdkPath = $env:ANDROID_HOME,
     [string]$BackendUrl = 'https://13.232.160.232',
-    [string]$ApkPath = (Join-Path $PSScriptRoot '../artifacts/android/FogRadar-0.1.1.apk')
+    [string]$ApkPath
 )
 $ErrorActionPreference = 'Stop'
 $origin = [Uri]$BackendUrl
 if ($origin.Scheme -ne 'https' -or $origin.AbsolutePath -ne '/' -or $origin.Query -or $origin.UserInfo) { throw 'An HTTPS backend origin is required.' }
 $expectedOrigin = $origin.GetLeftPart([UriPartial]::Authority)
+if (!$ApkPath) {
+    $version = (Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../apps/mobile/app.json') | ConvertFrom-Json).expo.version
+    if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Set a numeric Android release version in apps/mobile/app.json.' }
+    $ApkPath = Join-Path $PSScriptRoot "../artifacts/android/FogRadar-$version.apk"
+}
 $ApkPath = (Resolve-Path -LiteralPath $ApkPath).Path
 $env:JAVA_HOME = $JdkPath
 $tools = Get-ChildItem -LiteralPath (Join-Path $SdkPath 'build-tools') -Directory | Where-Object Name -Match '^\d+\.\d+\.\d+$' | Sort-Object { [Version]$_.Name } -Descending | Select-Object -First 1

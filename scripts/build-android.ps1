@@ -10,6 +10,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $mobileRoot = Join-Path $projectRoot 'apps/mobile'
+$version = (Get-Content -Raw -LiteralPath (Join-Path $mobileRoot 'app.json') | ConvertFrom-Json).expo.version
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Set a numeric Android release version in apps/mobile/app.json.' }
+$apkName = "FogRadar-$version.apk"
 $privateRoot = Join-Path $projectRoot '.deployment'
 $artifactRoot = Join-Path $projectRoot 'artifacts/android'
 foreach ($tool in @('java.exe','javac.exe','jlink.exe','keytool.exe')) {
@@ -71,10 +74,10 @@ try {
         } finally { Pop-Location }
     } finally { Pop-Location }
     $source = Join-Path $mobileRoot 'android/app/build/outputs/apk/release/app-release.apk'
-    $target = Join-Path $artifactRoot 'FogRadar-0.1.1.apk'
+    $target = Join-Path $artifactRoot $apkName
     Copy-Item -LiteralPath $source -Destination $target -Force
     $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
-    "$hash  FogRadar-0.1.1.apk" | Set-Content -LiteralPath (Join-Path $artifactRoot 'SHA256SUMS.txt')
+    "$hash  $apkName" | Set-Content -LiteralPath (Join-Path $artifactRoot 'SHA256SUMS.txt')
     Write-Output "APK created: $target"
     Write-Output "SHA256: $hash"
 } finally {
