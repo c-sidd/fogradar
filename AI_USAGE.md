@@ -1,4 +1,6 @@
 # AI usage
+
+Codex assisted with the final narrated demo edit, public location redaction, repository narrative, architecture and submission documentation. The owner provided the two phone recordings and human narration. The public demo labels the fog crash and changed outcome as illustrations and the AWS connectivity result as synthetic.
 Codex assisted with the v0.1.5 GPS quality alignment, approximate initial map preview, duplicate/out-of-order fix rejection, redundant state notification suppression, and official hackathon readiness review. Reported uncertainty thresholds do not improve the phone's GPS hardware. Tests, package verification and physical retest status are documented separately.
 
 OpenAI Codex assisted with initial repository structure, documentation, backend implementation and tests on December 17, 2026. User supplied the project specification. Actual verification and limitations are recorded in docs/TEST_RESULTS.md. AI assistance must be disclosed in the final submission.

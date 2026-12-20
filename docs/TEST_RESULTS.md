@@ -141,3 +141,11 @@ The AWS HTTPS/WSS check passed using the updated mobile controller and isolated 
 The signed v0.1.5/code 6 ARM64 APK assembled successfully in 15m43s and passed package/signature, foreground-only permissions, disabled cleartext, ZIP alignment, AWS origin and updated bundle checks. The certificate matches previous releases. GitHub release publication succeeded, and an unauthenticated public download matched all 43,735,570 bytes and SHA-256 `d43a72072f929dd6b9f40d4b70a864075dbc8a5d09fb1a26009739de2b11320e`. The public repository was accessible, trusted HTTPS readiness passed, and the deployed configuration confirmed a 50 m discovery accuracy limit with live sessions enabled. See the [APK record](ANDROID_APK.md). These checks do not establish physical GPS accuracy.
 
 Official event/rules pages were reviewed on December 20. The repository includes a readiness checklist, draft write-up and timed recording script. Team eligibility/check-in, the actual YouTube video and official form submission remain unconfirmed. No submission or eligibility verification was performed by this review.
+
+## Final two-phone demo and repository handoff
+
+The owner supplied two Android screen recordings and a human voice recording. Visual inspection of the source clips showed a stationary phone with 0 km/h own speed, and a moving phone with 4 km/h own GPS speed displaying the stationary participant at 0 km/h. Both phone recordings were played at 2× in the completed 2:27 video. This is a recorded two-device discovery/speed-label observation. No location coordinates, trip trace, measured latency, battery figure, lane accuracy or real-road hazard outcome is claimed.
+
+The narrated 1080p video passed a full FFmpeg decode of video and AAC audio. A public copy blurred both phones' street-map regions during the live-footage interval while retaining the speed bars and explanatory labels. The public GitHub release download was checked unauthenticated at 5,947,803 bytes with SHA-256 `5bb8903d4c80acd734f988cf1392bd5a2a62f9a1322e1498b8c3cef3e08fd907`. The local unblurred master and source phone recordings remain outside Git. The public AWS `/ready` check returned HTTPS 200 with `{"status":"ready"}` during this handoff.
+
+These records do not establish YouTube upload, official form submission or team eligibility.

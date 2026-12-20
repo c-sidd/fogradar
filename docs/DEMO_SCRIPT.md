@@ -1,15 +1,15 @@
-# FogRadar recording script — target 2 minutes 45 seconds
+# Completed demo guide
 
-Record actual screens. Hide personal coordinates, credentials, tokens, account identifiers and private terminal files.
+The narrated demo runs 2:27. Its opening crash and changed outcome are **illustrative simulations**. The real two-phone section shows the stationary device at 0 km/h and the moving device reporting speed and the stationary participant. A separate AWS HTTPS/WSS check uses isolated synthetic telemetry. The video closes with GPS uncertainty, hazard simulation and future work.
 
-| Time | Show | Suggested narration |
+| Video time | Content | Evidence type |
 |---|---|---|
-| 0:00–0:20 | Title and setup | “Winter fog makes nearby traffic hard to understand. FogRadar explores cooperative awareness using participating phones.” |
-| 0:20–0:55 | Two foreground phones outdoors safely; live map and speed labels | “Each session shares GPS position, speed and uncertainty through our backend. These dots represent participating devices only.” Record after successful acquisition. Label any synthetic replacement explicitly. |
-| 0:55–1:15 | End B's session; A removes peer | “Ending a session stops sharing. Missing updates become uncertain and expire. Backgrounding also ends sharing.” |
-| 1:15–1:45 | Stationary, braking and collision simulator scenarios | Keep “SYNTHETIC SIMULATION” visible. “These isolated scenarios test configurable motion heuristics without dangerous driving.” |
-| 1:45–2:10 | Actual EC2 console instance, readiness and architecture | “One Ubuntu EC2 instance runs Docker Compose. Caddy provides trusted HTTPS/WSS, FastAPI handles sessions, and private Redis stores expiring discovery data.” Hide account details. |
-| 2:10–2:30 | Tests and uncertainty warning | “Automated checks include synthetic cloud discovery. GPS depends on the phone and surroundings. This is approximate awareness without lane or certified collision-prevention claims.” |
-| 2:30–2:45 | Repository, APK and AI disclosure | “The repository includes the signed APK, modular source, evidence and cleanup instructions. OpenAI Codex assisted with development.” |
+| 0:00–0:21 | Two-car fog illustration, impact and rewind | Animation |
+| 0:21–0:39 | Problem and solution | Explanation |
+| 0:39–1:01 | Earlier phone cue and illustrated driver response | Animation |
+| 1:01–1:30 | Two phone screens and participant speed labels | User-supplied phone recordings, played at 2× |
+| 1:30–1:44 | AWS backend and synthetic connectivity check | Deployed service and synthetic test |
+| 1:44–2:04 | Uncertainty and hazard scenarios | Implementation explanation and simulation |
+| 2:04–2:27 | Future work and project link | Roadmap |
 
-First run the [two-phone checks](TWO_PHONE_TEST.md). Narrate only observed results. Upload to YouTube as public or unlisted, keep strictly under three minutes, check signed-out playback and include the link in the official submission. This script is not a recorded or submitted demo.
+The GitHub release contains a public copy of the video with the street-map area blurred to protect exact private location details. Keep the original phone recordings and unblurred master local. The video is also required on YouTube, public or unlisted, with signed-out playback verified before submission. GitHub hosting alone does not meet that rule.
