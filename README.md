@@ -6,16 +6,16 @@ FogRadar lets participating Android phones share fresh GPS and movement data thr
 
 ## Download the Android demo
 
-**[Download FogRadar APK v0.1.4](https://github.com/c-sidd/fogradar/releases/download/v0.1.4/FogRadar-0.1.4.apk)**
+**[Download FogRadar APK v0.1.5](https://github.com/c-sidd/fogradar/releases/download/v0.1.5/FogRadar-0.1.5.apk)**
 
-[Release notes and checksum](https://github.com/c-sidd/fogradar/releases/tag/v0.1.4) · [One-phone and two-phone testing guide](docs/TWO_PHONE_TEST.md) · [APK verification record](docs/ANDROID_APK.md)
+[Release notes and checksum](https://github.com/c-sidd/fogradar/releases/tag/v0.1.5) · [One-phone and two-phone testing guide](docs/TWO_PHONE_TEST.md) · [APK verification record](docs/ANDROID_APK.md)
 
 - Signed standalone **ARM64** APK. Minimum Android API 24.
 - No Expo Go, Metro server or shared Wi-Fi network required. Both phones need internet.
 - Connects automatically to the hosted FogRadar service. [Check readiness](https://13.232.160.232/ready) before testing.
 - Foreground precise location only. Leaving the app ends the session.
 
-The backend is a temporary hackathon deployment. Its public IP can change after EC2 stop/start, and the service may be taken down after the event. Package checks passed; physical-phone installation, GPS and two-phone behavior still need validation.
+The backend is a temporary hackathon deployment. Its public IP can change after EC2 stop/start, and the service may be taken down after the event. Package checks passed; the latest GPS update still needs an outdoor two-phone retest.
 
 ## Why we built it
 

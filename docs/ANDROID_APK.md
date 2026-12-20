@@ -2,6 +2,18 @@
 
 This release targets the deployed hackathon backend at **https://13.232.160.232**, with WSS derived from the same origin. No Expo Go or Metro server is needed. The IP can change after EC2 stop/start; confirm deployment status before rebuilding or testing.
 
+## v0.1.5 GPS quality update
+
+[Download APK](https://github.com/c-sidd/fogradar/releases/download/v0.1.5/FogRadar-0.1.5.apk) · [Release notes](https://github.com/c-sidd/fogradar/releases/tag/v0.1.5) · [Checksum](https://github.com/c-sidd/fogradar/releases/download/v0.1.5/SHA256SUMS.txt)
+
+The signed ARM64 release is `org.fogradar.mobile`, versionCode 6, minimum API 24 and target API 36. It can update the previous APK using the same certificate. It aligns discovery's GPS uncertainty limit to the deployed 50 m default, loads an approximate first-fix preview while GPS improves, and rejects cached/out-of-order readings. It does not increase GPS sensor precision. Participant pins remain suppressed while the observer is uncertain, and the stricter hazard accuracy requirement is unchanged.
+
+The build succeeded in 15m43s. The 43,735,570-byte APK passed signing, ZIP alignment, manifest/permission, embedded AWS origin, native map library and updated GPS bundle checks. Signing certificate SHA-256: `0bfb8c223c0f8f39a26c6a7ab2c1f961f37c3fd8675f5f92b5c50ca7d3d3e212`. Typecheck/lint, 16 mobile tests, 50 Python tests and synthetic AWS discovery passed. Hardware retesting of this update remains pending; follow the [phone guide](TWO_PHONE_TEST.md#quick-troubleshooting).
+
+```text
+SHA-256  d43a72072f929dd6b9f40d4b70a864075dbc8a5d09fb1a26009739de2b11320e
+```
+
 ## v0.1.4 full-screen radar
 
 The Android map fills the screen, holds its last reliable position during GPS gaps and displays speed beside each fresh participant's dot. Setup uses the built-in AWS service. The release is signed for `org.fogradar.mobile`, versionCode 5, minimum Android API 24, and ARM64. It uses the same certificate as earlier builds. [APK download](https://github.com/c-sidd/fogradar/releases/download/v0.1.4/FogRadar-0.1.4.apk) · [Release notes](https://github.com/c-sidd/fogradar/releases/tag/v0.1.4) · [Checksum file](https://github.com/c-sidd/fogradar/releases/download/v0.1.4/SHA256SUMS.txt)
