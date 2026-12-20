@@ -1,4 +1,6 @@
 # AI usage
+Codex assisted with the v0.1.5 GPS quality alignment, approximate initial map preview, duplicate/out-of-order fix rejection, redundant state notification suppression, and official hackathon readiness review. Reported uncertainty thresholds do not improve the phone's GPS hardware. Tests, package verification and physical retest status are documented separately.
+
 OpenAI Codex assisted with initial repository structure, documentation, backend implementation and tests on December 17, 2026. User supplied the project specification. Actual verification and limitations are recorded in docs/TEST_RESULTS.md. AI assistance must be disclosed in the final submission.
 
 Implemented in staged commits: monorepo/docs; FastAPI and Redis sessions; authenticated WebSocket telemetry/discovery; Docker/CI and verification tooling. Tests were actually executed with emulated Redis, real Redis, and the Python 3.12 Linux target. No physical-device, highway, AWS or performance benchmark results are claimed.

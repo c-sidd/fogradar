@@ -1,21 +1,14 @@
 import type { FeatureCollection, LineString, Point } from 'geojson';
 import type { Fix, Snapshot } from '../types/protocol';
 import { peerMarkerColor } from './radar';
+import { AWARENESS_ACCURACY_M } from './locationQuality';
+export { hasStreetAccuracy } from './locationQuality';
 
 export type MapCoordinate = [longitude: number, latitude: number];
 const EARTH_RADIUS_M = 6_371_008.8;
 const MERCATOR_RADIUS_M = 6_378_137;
 const MAX_MAP_LATITUDE = 85.05112878;
-const STREET_ACCURACY_LIMIT_M = 25;
 const DEGREES = 180 / Math.PI;
-
-export function hasStreetAccuracy(fix: Fix | null) {
-  return (
-    fix?.accuracy != null &&
-    fix.accuracy >= 0 &&
-    fix.accuracy <= STREET_ACCURACY_LIMIT_M
-  );
-}
 
 export function mapCoordinate(fix: Fix | null): MapCoordinate | null {
   if (
@@ -112,7 +105,7 @@ export function peerMapFeatures(
       (peer) =>
         !peer.stale &&
         !peer.uncertain &&
-        peer.accuracy_m <= STREET_ACCURACY_LIMIT_M,
+        peer.accuracy_m <= AWARENESS_ACCURACY_M,
     )
     .map((peer) => ({
       type: 'Feature',

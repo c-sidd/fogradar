@@ -209,7 +209,7 @@ function StreetMap({
               ) : (
                 <Polygon
                   points="23,9 33,33 23,28 13,33"
-                  fill={colors.cyan}
+                  fill={gpsFresh ? colors.cyan : colors.grey}
                   transform={`rotate(${heading} 23 23)`}
                 />
               )}

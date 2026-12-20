@@ -2,6 +2,7 @@ import { Credentials, Fix, Setup, Snapshot } from '../types/protocol';
 import { LocationPort } from '../services/location';
 import { OpenSocket, SocketPort } from '../services/socket';
 import { normalizeUrl, parseSnapshot, toTelemetry } from '../services/protocol';
+import { hasMapPreviewAccuracy } from '../utils/locationQuality';
 import {
   hasStreetAccuracy,
   mapCoordinate,
@@ -46,6 +47,7 @@ export class SessionController {
   private sequence = 0;
   private lastSent = 0;
   private lastFixTime = 0;
+  private lastObservedFixTime = -Infinity;
   private sentFixes = new Map<number, Fix>();
   private foreground = true;
   constructor(
@@ -62,6 +64,12 @@ export class SessionController {
   };
   getSnapshot = () => this.state;
   private update(values: Partial<SessionState>) {
+    if (
+      Object.entries(values).every(
+        ([key, value]) => this.state[key as keyof SessionState] === value,
+      )
+    )
+      return;
     this.state = { ...this.state, ...values };
     this.listeners.forEach((fn) => fn());
   }
@@ -151,6 +159,7 @@ export class SessionController {
       this.sequence = 0;
       this.lastSent = -Infinity;
       this.lastFixTime = -Infinity;
+      this.lastObservedFixTime = -Infinity;
       this.update({
         phase: 'active',
         message: 'Waiting for a valid GPS fix and speed…',
@@ -161,16 +170,24 @@ export class SessionController {
           if (generation !== this.generation) return;
           const now = this.now();
           const center = mapCoordinate(fix);
+          // Reject cached, duplicate and out-of-order fixes even after expiry.
+          // They must neither move the map nor reach the backend.
           if (
-            center &&
-            Math.abs(now - fix.timestamp) < LIVE_UPDATE_WINDOW_MS &&
-            (!this.state.fix || fix.timestamp >= this.state.fix.timestamp)
-          ) {
-            this.update({
-              fix,
-              mapCenter: hasStreetAccuracy(fix) ? center : this.state.mapCenter,
-            });
-          }
+            !center ||
+            !Number.isFinite(fix.timestamp) ||
+            Math.abs(now - fix.timestamp) >= LIVE_UPDATE_WINDOW_MS ||
+            fix.timestamp <= this.lastObservedFixTime
+          )
+            return;
+          this.lastObservedFixTime = fix.timestamp;
+          this.update({
+            fix,
+            mapCenter:
+              hasStreetAccuracy(fix) ||
+              (!this.state.mapCenter && hasMapPreviewAccuracy(fix))
+                ? center
+                : this.state.mapCenter,
+          });
           if (now - this.lastSent < 950 || fix.timestamp <= this.lastFixTime)
             return;
           const telemetry = toTelemetry(

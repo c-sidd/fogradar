@@ -8,6 +8,10 @@ import {
 } from '../src/services/protocol';
 import { radarPoint } from '../src/utils/radar';
 import {
+  hasStreetAccuracy,
+  hasMapPreviewAccuracy,
+} from '../src/utils/locationQuality';
+import {
   discoveryRing,
   offsetLocation,
   peerMapFeatures,
@@ -221,13 +225,48 @@ test('brief GPS gaps keep the last map center until a fresh location or session 
     assert.deepEqual(h.controller.getSnapshot().mapCenter, [77.001, 28]);
 
     h.setNow(15000);
-    h.emit({ ...fix, timestamp: 15000, longitude: 77.002, accuracy: 30 });
-    assert.equal(h.controller.getSnapshot().fix?.accuracy, 30);
+    h.emit({ ...fix, timestamp: 15000, longitude: 77.002, accuracy: 60 });
+    assert.equal(h.controller.getSnapshot().fix?.accuracy, 60);
     assert.deepEqual(h.controller.getSnapshot().mapCenter, [77.001, 28]);
   } finally {
     await h.controller.stop();
   }
   assert.equal(h.controller.getSnapshot().mapCenter, null);
+});
+
+test('GPS quality accepts backend boundary and only previews approximate fixes', async () => {
+  assert.equal(hasStreetAccuracy({ ...fix, accuracy: 30 }), true);
+  assert.equal(hasStreetAccuracy({ ...fix, accuracy: 50 }), true);
+  for (const accuracy of [50.01, NaN, Infinity, -1, null])
+    assert.equal(hasStreetAccuracy({ ...fix, accuracy }), false);
+  assert.equal(hasMapPreviewAccuracy({ ...fix, accuracy: 1001 }), false);
+  const h = harness();
+  await h.controller.start(setup);
+  try {
+    h.emit({ ...fix, accuracy: 120 });
+    assert.deepEqual(h.controller.state.mapCenter, [77, 28]);
+    assert.equal(hasStreetAccuracy(h.controller.state.fix), false);
+    let notifications = 0;
+    const unsubscribe = h.controller.subscribe(() => notifications++);
+    h.emit({ ...fix, accuracy: 120 });
+    assert.equal(notifications, 0);
+    assert.equal(h.sent.length, 1);
+    h.setNow(11000);
+    h.emit({ ...fix, timestamp: 11000, longitude: 77.001, accuracy: 30 });
+    assert.deepEqual(h.controller.state.mapCenter, [77.001, 28]);
+    h.setNow(14000);
+    h.controller.tick();
+    h.emit({ ...fix, timestamp: 12000, longitude: 77.002 });
+    // A still-fresh cached update after expiry can resume, but not an older one.
+    assert.deepEqual(h.controller.state.mapCenter, [77.002, 28]);
+    const sentCount = h.sent.length;
+    h.emit({ ...fix, timestamp: 11500, longitude: 77.003 });
+    assert.deepEqual(h.controller.state.mapCenter, [77.002, 28]);
+    assert.equal(h.sent.length, sentCount);
+    unsubscribe();
+  } finally {
+    await h.controller.stop();
+  }
 });
 test('stop during pending session creation revokes the late token', async () => {
   const h = harness();
@@ -374,7 +413,7 @@ test('hazard snapshots accept typed conditions and reject invalid estimates', ()
   assert.equal(
     peerMapFeatures([77, 28], {
       ...visible,
-      vehicles: [{ ...movingPeer, accuracy_m: 30 }],
+      vehicles: [{ ...movingPeer, accuracy_m: 50.01 }],
     }).features.length,
     0,
   );

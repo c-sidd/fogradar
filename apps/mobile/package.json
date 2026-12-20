@@ -1,6 +1,6 @@
 {
   "name": "@fogradar/mobile",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "main": "index.ts",
   "dependencies": {
     "@maplibre/maplibre-react-native": "11.4.0",

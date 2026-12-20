@@ -47,12 +47,9 @@ export function StreetSessionScreen({
     hazards?.find((item) => item.severity === 'potential_hazard') ??
     hazards?.[0];
   const accuracy = state.fix?.accuracy;
-  const positionStatus = state.mapCenter
-    ? 'last known position'
-    : 'waiting for a better fix';
   const displayStatus =
     state.fix && !gpsFresh
-      ? `Low GPS accuracy · ${positionStatus}`
+      ? 'Improving GPS · position uncertain'
       : !state.fix && state.mapCenter
         ? 'GPS paused · last known position'
         : status;
@@ -96,6 +93,12 @@ export function StreetSessionScreen({
             {accuracy != null && Number.isFinite(accuracy) && accuracy >= 0 && (
               <Text style={styles.creditText}>
                 GPS accuracy ±{Math.round(accuracy)} m
+              </Text>
+            )}
+            {!gpsFresh && (
+              <Text style={styles.creditText}>
+                Awareness paused. Stay outdoors with a clear view of the sky.
+                Keep this app open.
               </Text>
             )}
             {hazard && <HazardNotice hazard={hazard} />}

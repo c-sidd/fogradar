@@ -127,3 +127,13 @@ The same v0.1.4 update also simplifies setup and uses the built-in HTTPS backend
 All 50 backend and deployment tests passed. Backend commit `af118a1` was deployed to the existing EC2 instance. HTTPS readiness, live session creation and termination without GPS, and isolated WSS discovery all passed. Two synthetic participants reported 0 and 36 km/h, and each snapshot matched the client's sent GPS fix. The temporary operator /32 SSH rule was removed after deployment. The APK passed signing and package checks and contained the full-screen map and GPS handling. Inspection confirmed that the release bundle excludes the backend address field and simulation switch. The updated screen still needs a phone retest.
 
 The public v0.1.4 release download matched the signed local APK in size and SHA-256. See the [APK record](ANDROID_APK.md) and [full-screen map test](TWO_PHONE_TEST.md#full-screen-street-map-check).
+
+## GPS quality and update handling — v0.1.5
+
+The user reported “Low GPS accuracy” or waiting for GPS. The street map used a 25 m gate while backend discovery accepts reported uncertainty up to 50 m. The mobile gate now matches the backend default. This change does not improve measured GPS precision. Hazard assessment still requires its stricter 15 m gate. A fresh first fix up to 1 km uncertainty can initialize a grey, approximate map preview; it cannot enable participant pins. Poor later fixes retain the map center and show uncertainty and outdoor acquisition guidance.
+
+The controller now rejects duplicate, out-of-order and expired fixes before updating presentation or sending telemetry, including after the current fix expires. It suppresses unchanged state notifications. No latency, battery or throughput improvement is claimed without measurement.
+
+Typecheck, lint and all 16 mobile tests passed. The added regression checks the 30/50 m discovery boundary, invalid uncertainties, approximate first-fix preview, recovery to a better fix, duplicate notification suppression and out-of-order rejection after expiry. Hardware GPS acquisition, rendering and two-phone checks for this update require a phone retest.
+
+The AWS HTTPS/WSS check passed using the updated mobile controller and isolated synthetic telemetry, discovering both peers and their 0/36 km/h speeds with observer sequence matching. All 50 backend/deployment tests passed; pytest reported the existing Starlette/httpx deprecation warning. No backend configuration or AWS resources were changed.
