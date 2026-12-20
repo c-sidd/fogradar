@@ -83,14 +83,20 @@ The API documentation is available at http://localhost:8000/docs. Local service 
 ## Verification and current limits
 
 - **50 Python tests** passed at the deployed-backend stage.
-- **15 mobile tests**, TypeScript checks and lint passed for the APK release.
+- **16 mobile tests**, TypeScript checks and lint passed for the GPS update.
 - All **seven synthetic scenarios** passed through the AWS deployment.
 - The exact mobile session/API/WebSocket code discovered two synthetic participants over trusted AWS HTTPS/WSS.
 - The APK passed signature, ZIP-alignment, manifest/permission, embedded-bundle and backend-origin checks.
 
-These are functional and synthetic results. The emulator did not reach a usable state, and successful APK installation/launch, real GPS, two-phone discovery, road trials and load targets remain unverified.
+These are functional and synthetic results. The owner reports seeing the map on a phone. The latest APK's controlled outdoor GPS and two-phone checks, road trials and load targets remain unverified; the emulator did not reach a usable state.
 
 See [test results](docs/TEST_RESULTS.md), [AWS verification](docs/AWS_DEPLOYMENT_VERIFICATION.md), [simulation results](docs/SIMULATION_RESULTS.md) and [hazard rules](docs/HAZARD_ENGINE.md).
+
+## Hackathon submission
+
+[Official-rule readiness review](docs/HACKATHON_RULES.md) · [Write-up draft](docs/SUBMISSION_WRITEUP.md) · [2:45 demo recording script](docs/DEMO_SCRIPT.md)
+
+The team still needs to record/upload the YouTube demo, confirm eligibility/check-in and submit the official form before the deadline. A prepared repository is not a submitted entry.
 
 ## Repository map
 
